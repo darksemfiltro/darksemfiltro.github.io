@@ -1,0 +1,73 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  tools: CollectionEntry<'tools'>[];
+}
+
+const { tools } = Astro.props;
+---
+
+{tools.length > 0 && (
+  <section class="cited-tools" aria-labelledby="cited-tools-heading">
+    <div class="deck">
+      <h2 id="cited-tools-heading" class="deck__title">Ferramentas & Recursos Citados</h2>
+      <span class="deck__count">{tools.length} itens</span>
+    </div>
+    <ul class="tools-list">
+      {tools.map((tool) => (
+        <li>
+          <a href={`/ferramentas/${tool.id}/`} class="tool-link link-title">
+            <span class="tool-name link-title__text">{tool.data.title}</span>
+            <span class="tool-desc">{tool.data.description}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .cited-tools {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .tools-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .tool-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: all var(--duration-fast) var(--ease-smooth);
+  }
+
+  .tool-link:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px oklch(0% 0 0 / 0.06);
+  }
+
+  .tool-name {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  .tool-desc {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+</style>

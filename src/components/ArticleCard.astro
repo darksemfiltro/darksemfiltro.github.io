@@ -1,0 +1,228 @@
+---
+import { getCategoryLabel } from '../config/categories';
+
+interface Props {
+  title: string;
+  description: string;
+  type: 'video' | 'independent';
+  category: string;
+  publishedAt: Date;
+  slug: string;
+  youtubeThumbnail?: string;
+  tags?: string[];
+  featured?: boolean;
+  layout?: 'standard' | 'horizontal' | 'compact';
+}
+
+const {
+  title,
+  description,
+  type,
+  category,
+  publishedAt,
+  slug,
+  youtubeThumbnail,
+  tags = [],
+  featured = false,
+  layout = 'standard',
+} = Astro.props;
+
+const dateStr = publishedAt.toLocaleDateString('pt-BR', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+
+const categoryLabel = getCategoryLabel(category);
+const hasThumb = Boolean(youtubeThumbnail);
+---
+
+<article class:list={['editorial-card', `layout-${layout}`, hasThumb ? 'has-thumb' : 'no-thumb', { 'is-featured': featured }]}>
+  <a href={`/artigos/${slug}/`} class="link-title" aria-label={`Ler artigo: ${title}`}>
+    {hasThumb && (
+      <div class="frame card-thumb">
+        <img
+          src={youtubeThumbnail}
+          alt={`Capa de: ${title}`}
+          loading="lazy"
+          width="480"
+          height="270"
+        />
+        {type === 'video' && (
+          <span class="play-badge" aria-hidden="true">
+            <span class="play-badge__disc">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </span>
+          </span>
+        )}
+      </div>
+    )}
+
+    <div class="card-body">
+      <div class="card-head">
+        <span class="kicker">{categoryLabel}</span>
+        <time datetime={publishedAt.toISOString()} class="card-date">{dateStr}</time>
+      </div>
+
+      <h3 class="card-title link-title__text">{title}</h3>
+      <p class="card-excerpt">{description}</p>
+
+      <div class="card-footer">
+        {tags.length > 0 ? (
+          <div class="card-tags">
+            {tags.slice(0, 2).map((tag) => (
+              <span class="pill">#{tag}</span>
+            ))}
+          </div>
+        ) : <div />}
+        {!hasThumb && (
+          <span class="read-more-hint">Ler ensaio →</span>
+        )}
+      </div>
+    </div>
+  </a>
+</article>
+
+<style>
+  .editorial-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+    transition: transform var(--duration) var(--ease-spring),
+                box-shadow var(--duration) var(--ease-smooth),
+                border-color var(--duration) var(--ease-smooth);
+  }
+
+  .editorial-card.no-thumb {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+  }
+
+  .editorial-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .editorial-card.no-thumb:hover {
+    border-color: var(--accent);
+  }
+
+  .link-title {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    gap: 0.85rem;
+  }
+
+  .card-thumb {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .card-date {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--foreground);
+    margin-top: 0.15rem;
+    letter-spacing: -0.01em;
+  }
+
+  .card-excerpt {
+    font-size: 0.9rem;
+    color: var(--muted-foreground);
+    line-height: 1.55;
+    margin-top: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .read-more-hint {
+    font-size: 0.78125rem;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+    transition: transform var(--duration-fast) var(--ease-smooth);
+  }
+
+  .editorial-card:hover .read-more-hint {
+    transform: translateX(3px);
+  }
+
+  /* Layout Horizontal */
+  .layout-horizontal.has-thumb .link-title {
+    display: grid;
+    grid-template-columns: min(10rem, 30%) 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .layout-horizontal.no-thumb .link-title {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .layout-horizontal .card-thumb {
+    aspect-ratio: 16 / 10;
+  }
+
+  .layout-horizontal .card-title {
+    font-size: 1.1rem;
+  }
+
+  /* Layout Compacto */
+  .layout-compact .card-title {
+    font-size: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .layout-horizontal.has-thumb .link-title {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

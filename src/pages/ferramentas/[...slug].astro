@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import TagList from '../../components/TagList.astro';
+import GitHubRepo from '../../components/GitHubRepo.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const tools = await getCollection('tools');
+  return tools.map((tool) => ({
+    params: { slug: tool.id },
+    props: { tool },
+  }));
+}
+
+const { tool } = Astro.props;
+const { data } = tool;
+const { Content } = await render(tool);
+
+const statusLabels: Record<string, string> = {
+  active: 'Ativo',
+  beta: 'Beta',
+  archived: 'Arquivado',
+  planned: 'Planejado',
+};
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <Header />
+
+  <main id="main-content" class="shell wrap tool-main">
+    <article class="reading" data-pagefind-body>
+      <Breadcrumbs
+        items={[
+          { label: 'Ferramentas', href: '/ferramentas/' },
+          { label: data.title },
+        ]}
+      />
+
+      <header class="tool-head animate-in">
+        <div class="tool-meta">
+          <span class:list={['status-badge', `status-${data.status}`]}>
+            {statusLabels[data.status] ?? data.status}
+          </span>
+          {data.language && <span class="language-pill">{data.language}</span>}
+        </div>
+
+        <h1 class="tool-title">{data.title}</h1>
+        <p class="tool-lede">{data.description}</p>
+
+        {data.tags.length > 0 && <TagList tags={data.tags} />}
+
+        <div class="tool-actions">
+          {data.githubUrl && <GitHubRepo url={data.githubUrl} />}
+          {data.demoUrl && (
+            <a href={data.demoUrl} class="btn btn-outline" target="_blank" rel="noopener noreferrer">
+              Ver demonstração online →
+            </a>
+          )}
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .tool-main {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .tool-head {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tool-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .status-badge {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-full);
+  }
+
+  .status-active {
+    background: oklch(65% 0.18 145 / 0.12);
+    color: oklch(50% 0.18 145);
+    border: 1px solid oklch(65% 0.18 145 / 0.3);
+  }
+
+  :root[data-theme="dark"] .status-active {
+    background: oklch(75% 0.18 145 / 0.15);
+    color: oklch(75% 0.18 145);
+  }
+
+  .status-beta {
+    background: oklch(75% 0.16 80 / 0.12);
+    color: oklch(55% 0.16 80);
+    border: 1px solid oklch(75% 0.16 80 / 0.3);
+  }
+
+  :root[data-theme="dark"] .status-beta {
+    background: oklch(80% 0.16 80 / 0.15);
+    color: oklch(80% 0.16 80);
+  }
+
+  .status-archived {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+  }
+
+  .status-planned {
+    background: oklch(65% 0.16 250 / 0.12);
+    color: oklch(50% 0.16 250);
+    border: 1px solid oklch(65% 0.16 250 / 0.3);
+  }
+
+  .language-pill {
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 600;
+    font-family: var(--font-mono);
+  }
+
+  .tool-title {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0.4rem 0 0.85rem;
+    color: var(--foreground);
+    letter-spacing: -0.02em;
+  }
+
+  .tool-lede {
+    font-size: 1.15rem;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+
+  .tool-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+title: "Módulo 3: API, assinatura e o preço real"
+description: "O que é uma API, como se pega uma chave na prática e por que existe uma terceira forma de pagar por IA que quase ninguém comenta e que pode sair muito mais barata."
+order: 3
+duration: "15 min de aula"
+videoStart: 3235
+topics:
+  - "O que é API e a analogia do garçom"
+  - "Como gerar e proteger uma chave de API"
+  - "Gratuito, assinatura e uso por demanda"
+  - "Preço por milhão de tokens e rate limits"
+tags:
+  - api
+  - custos
+---
+
+import EditorialAlert from '../../../../components/EditorialAlert.astro';
+
+## API é o garçom
+
+**API** é sigla de *Application Programming Interface*, interface de programação de aplicação. É a forma que programas usam para conversar com outros programas de um jeito rápido, estruturado e seguro.
+
+Faz a pergunta honesta: se alguém te entregasse um modelo na mão agora, você saberia o que fazer com aquele monte de peso, algoritmo e matemática? Não. Por isso as empresas criam uma API: uma forma estruturada de expor aquele conteúdo, para você não precisar aprender cálculo, estatística nem programação para usar o modelo.
+
+A analogia clássica ajuda. Você está sentado na mesa do restaurante. A cozinha está cheia de gente que você não conhece, fazendo coisas que você não sabe fazer. Quem conversa entre os dois lados é o **garçom**. Você só precisa saber o nome do prato. A cozinha não precisa saber nada sobre você. O garçom dita as regras: como o prato é servido, em quanto tempo, com quais cuidados de segurança, sem contaminar e sem entregar na mesa errada.
+
+Tudo que acontece nesse meio é trabalho da API.
+
+Vale notar o que acontece por baixo do pano no seu uso diário: quando você aperta Enter no ChatGPT, a interface gráfica manda uma requisição para a API da OpenAI. Ela também não fala com o modelo diretamente. Ela consulta a API, a API consulta o modelo, o modelo responde para a API, a API responde para a tela.
+
+## Chave de API na prática
+
+Isso não é teoria, é um processo que você vai repetir dezenas de vezes.
+
+Pega o [The Movie Database](https://www.themoviedb.org) como exemplo. É um site de cinema com elenco, pôsteres, trailers e lançamentos. Se você quisesse montar um site para catalogar DVDs, ia cadastrar filme por filme na mão? É humanamente impossível. Você usa a API deles, que já define todas as regras de como aquela informação é entregue: capa, título, avaliação, elenco.
+
+O fluxo é sempre igual:
+
+1. Entra no site e cria uma conta.
+2. Acessa a seção de desenvolvedores, geralmente chamada de **API Keys**.
+3. Gera uma chave, que é um código alfanumérico grande, algo como `sk-...`.
+4. Cola essa chave dentro do seu programa.
+
+<EditorialAlert type="warning" title="Chave de API é senha">
+Se alguém pega a sua chave, usa como se fosse você, e quem paga a conta é você. Já teve gente que pagou mais de um milhão de dólares por vazamento de chave. Nunca mostre a chave, nunca suba para um repositório público, e sempre que a plataforma permitir configure **data de expiração** e **teto de gasto** (por exemplo, dez dólares, com reset diário, semanal ou mensal). Quando bate o teto, o uso é cortado automaticamente e você não toma susto no fim do mês.
+</EditorialAlert>
+
+Você vai repetir exatamente esse processo para pegar imagem e vídeo automaticamente do [Pexels](https://www.pexels.com/api/), do [Pixabay](https://pixabay.com/api/docs/) e do [Unsplash](https://unsplash.com/developers), para conectar modelos gratuitos, e para quase tudo que a gente vê nos módulos seguintes.
+
+## As três formas de usar um modelo
+
+Existem três, e a maioria das pessoas só conhece duas.
+
+**1. Interface gratuita.** A aplicação web, com créditos gratuitos, com ou sem limite. É o que você faz quando digita direto no site.
+
+**2. Assinatura.** Você paga um valor fixo por mês e ganha mais acesso e mais funcionalidades. O detalhe que ninguém lê: assinatura **sempre tem limite**, e não é limite mensal. É um limite por janela de tempo, tipicamente de 5 horas, mais um limite semanal. Você pode gastar até um teto a cada 5 horas; se estourar, fica bloqueado até a janela virar.
+
+**3. API, por demanda.** É a única forma sem limite de uso. Você paga pelo que consumir.
+
+## Como o preço por API funciona de verdade
+
+O preço é cobrado por **milhão de tokens**, e é dividido em quatro linhas que quase ninguém compara:
+
+- **Input:** o que você manda.
+- **Cache de escrita:** gravar o contexto em cache.
+- **Cache de leitura:** reaproveitar o que já está em cache, muito mais barato.
+- **Output:** tudo que o modelo devolve.
+
+O output custa consistentemente muito mais caro que o input. Num modelo de fronteira típico da OpenAI, a diferença chega a ser de **5 vezes**: se a entrada custa 4 dólares por milhão de tokens, a saída custa 20.
+
+<EditorialAlert type="note" title="Por que as empresas perdem dinheiro com você">
+Todas as empresas de IA perdem dinheiro com assinatura, porque a maioria dos assinantes consome bem mais do que paga. Sim, R$ 100 a R$ 130 por mês é caro para a maioria de nós. Mas é barato para elas se você usa todo o seu limite. O ponto não é que assinatura seja ruim. É que ela não é a única opção, e talvez não seja a sua melhor opção.
+</EditorialAlert>
+
+## Assinatura não é chave de API
+
+Duas coisas separadas, e essa confusão custa dinheiro:
+
+- **Assinatura** só funciona dentro daquele ecossistema. Assinou o ChatGPT, usa dentro do ChatGPT.
+- **Chave de API** é descentralizada. Se você contrata a API da OpenAI, não precisa usar o Codex nem ficar preso na interface deles. Pode usar aquela chave dentro do Claude Code, dentro do OpenCode, dentro do seu próprio programa. Onde você quiser.
+
+É essa portabilidade que abre a porta para tudo que vem a seguir.
+
+## A conta que vale a pena fazer
+
+Se você produz um vídeo por semana e não usa IA na vida pessoal, é bem provável que a API saia mais barata que a assinatura. Se você usa o dia inteiro, todo dia, a assinatura vira lucro. Não tem receita de bolo. Tem que medir.
+
+## Próximo módulo
+
+No [Módulo 4](/cursos/ia-para-criadores/modulo-04/) a gente vê como acessar dezenas de modelos com uma chave só, e como usar mais de cem provedores gratuitos sem gambiarra.

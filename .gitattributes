@@ -1,0 +1,15 @@
+# Normaliza fim de linha no repositório, preservando o do sistema de cada um
+* text=auto eol=lf
+
+# Binários: nunca passar por conversão de texto
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.docx binary
+*.zip binary
+
+# Arquivos gerados: não contam nas estatísticas de linguagem do GitHub
+package-lock.json linguist-generated=true

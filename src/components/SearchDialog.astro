@@ -1,0 +1,609 @@
+---
+// Command Palette Search Dialog (Modal Ctrl+K / ⌘K)
+---
+
+<dialog id="site-search-dialog" class="search-dialog" aria-modal="true" data-search-dialog>
+  <div class="search-panel" data-search-panel data-empty>
+    <div class="search-field">
+      <svg aria-hidden="true" class="search-field__icon" viewBox="0 0 24 24" fill="none">
+        <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"></circle>
+        <path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <input
+        id="site-search-input"
+        name="q"
+        type="text"
+        class="search-input"
+        placeholder="Buscar vídeos, análises, ferramentas, guias..."
+        autocomplete="off"
+        spellcheck="false"
+        data-search-input
+      />
+      <button type="button" class="search-close-btn" aria-label="Fechar busca" data-search-close>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="search-body" data-search-body>
+      <div class="search-body__head">
+        <span class="search-heading" data-search-heading>Resultados</span>
+        <span id="site-search-summary" class="search-summary" data-search-summary></span>
+      </div>
+      <div class="search-results" data-search-results></div>
+    </div>
+
+    <!-- Sugestões Iniciais quando vazio -->
+    <div class="search-suggestions" data-search-suggestions>
+      <span class="suggestions-label">Atalhos rápidos</span>
+      <div class="suggestions-grid">
+        <a href="/artigos/" class="suggestion-chip" data-search-close>
+          <span class="chip-dot dot-video"></span>
+          <span>Vídeos do Canal</span>
+        </a>
+        <a href="/ferramentas/buscador-sem-filtro/" class="suggestion-chip" data-search-close>
+          <span class="chip-dot dot-tool"></span>
+          <span>Buscador Sem Filtro</span>
+        </a>
+        <a href="/cursos/ia-para-criadores/" class="suggestion-chip" data-search-close>
+          <span class="chip-dot dot-course"></span>
+          <span>Curso IA para Criadores</span>
+        </a>
+        <a href="/guias/configurando-modelos-locais-ollama/" class="suggestion-chip" data-search-close>
+          <span class="chip-dot dot-guide"></span>
+          <span>Modelos Locais (Ollama)</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="search-foot" aria-hidden="true">
+      <div class="foot-shortcuts">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Navegar</span>
+        <span><kbd>↵</kbd> Abrir</span>
+        <span><kbd data-search-shortcut>Ctrl K</kbd> Alternar</span>
+      </div>
+      <span class="foot-esc"><kbd>ESC</kbd> Fechar</span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  (() => {
+    const dialog = document.querySelector('[data-search-dialog]') as HTMLDialogElement | null;
+    if (!dialog) return;
+
+    const input = dialog.querySelector('[data-search-input]') as HTMLInputElement | null;
+    const resultsContainer = dialog.querySelector('[data-search-results]') as HTMLElement | null;
+    const summary = dialog.querySelector('[data-search-summary]') as HTMLElement | null;
+    const panel = dialog.querySelector('[data-search-panel]') as HTMLElement | null;
+    const shortcutKey = dialog.querySelector('[data-search-shortcut]');
+
+    let items: Array<{ title: string; excerpt: string; href: string; category: string; tags: string[]; date: string; type: string }> = [];
+    let indexLoaded = false;
+    let selectedIndex = -1;
+
+    if (shortcutKey && /Mac|iPhone|iPad/i.test(navigator.userAgent)) {
+      shortcutKey.textContent = '⌘ K';
+    }
+
+    async function loadIndex() {
+      if (indexLoaded) return;
+      try {
+        const res = await fetch('/search-index.json');
+        if (res.ok) {
+          items = await res.json();
+          indexLoaded = true;
+        }
+      } catch (e) {
+        console.error('Erro ao carregar índice:', e);
+      }
+    }
+
+    function openDialog() {
+      dialog?.showModal();
+      document.documentElement.classList.add('has-open-search');
+      loadIndex();
+      setTimeout(() => {
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }, 50);
+    }
+
+    function closeDialog() {
+      dialog?.close();
+      document.documentElement.classList.remove('has-open-search');
+      if (input) input.value = '';
+      if (panel) panel.setAttribute('data-empty', '');
+      selectedIndex = -1;
+    }
+
+    // Event delegation global no document
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      const openBtn = target.closest('[data-search-open]');
+      if (openBtn) {
+        e.preventDefault();
+        openDialog();
+        return;
+      }
+
+      const closeBtn = target.closest('[data-search-close]');
+      if (closeBtn) {
+        e.preventDefault();
+        closeDialog();
+        return;
+      }
+
+      if (target === dialog) {
+        closeDialog();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.open) {
+          closeDialog();
+        } else {
+          openDialog();
+        }
+      }
+      if (e.key === 'Escape' && dialog.open) {
+        e.preventDefault();
+        closeDialog();
+      }
+    });
+
+    function typeBadgeColor(type: string): string {
+      const t = (type || '').toLowerCase();
+      if (t.includes('vídeo') || t.includes('video')) return 'badge-video';
+      if (t.includes('ferramenta')) return 'badge-tool';
+      if (t.includes('curso')) return 'badge-course';
+      if (t.includes('guia')) return 'badge-guide';
+      if (t.includes('glossário')) return 'badge-glossary';
+      return 'badge-default';
+    }
+
+    function sanitize(str: string) {
+      return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m] || m));
+    }
+
+    function renderResults(q: string) {
+      if (!resultsContainer || !summary || !panel) return;
+      const query = q.trim().toLowerCase();
+
+      if (!query) {
+        panel.setAttribute('data-empty', '');
+        resultsContainer.innerHTML = '';
+        summary.textContent = '';
+        selectedIndex = -1;
+        return;
+      }
+
+      panel.removeAttribute('data-empty');
+
+      const matches = items.filter((item) => {
+        const inTitle = item.title.toLowerCase().includes(query);
+        const inExcerpt = (item.excerpt || '').toLowerCase().includes(query);
+        const inCategory = (item.category || '').toLowerCase().includes(query);
+        const inTags = (item.tags || []).some((t) => t.toLowerCase().includes(query));
+        return inTitle || inExcerpt || inCategory || inTags;
+      });
+
+      selectedIndex = matches.length > 0 ? 0 : -1;
+      summary.textContent = `${matches.length} ${matches.length === 1 ? 'resultado' : 'resultados'}`;
+
+      if (matches.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="search-empty">
+            <p>Nenhum resultado encontrado para "<strong>${sanitize(q)}</strong>"</p>
+            <span>Tente buscar por termos como <em>algoritmo, nicho, elevenlabs, ollama, roteiro</em></span>
+          </div>
+        `;
+        return;
+      }
+
+      // href do índice: só caminho interno, nunca javascript: ou protocolo externo
+      const safeHref = (valor: unknown) => {
+        const href = String(valor ?? '');
+        return /^\/[^/\\]/.test(href) ? sanitize(href) : '#';
+      };
+
+      resultsContainer.innerHTML = matches.slice(0, 8).map((item, idx) => `
+        <a href="${safeHref(item.href)}" class="search-result ${idx === 0 ? 'is-selected' : ''}" data-index="${idx}">
+          <div class="search-result__top">
+            <span class="search-result__title">${sanitize(item.title)}</span>
+            <span class="search-badge ${typeBadgeColor(item.type)}">${sanitize(item.type || item.category)}</span>
+          </div>
+          ${item.excerpt ? `<p class="search-result__excerpt">${sanitize(item.excerpt)}</p>` : ''}
+        </a>
+      `).join('');
+
+      resultsContainer.querySelectorAll('.search-result').forEach((el) => {
+        el.addEventListener('mouseenter', () => {
+          const idx = parseInt(el.getAttribute('data-index') || '-1', 10);
+          selectedIndex = idx;
+          updateSelection(resultsContainer.querySelectorAll('.search-result'));
+        });
+      });
+    }
+
+    input?.addEventListener('input', () => {
+      renderResults(input.value);
+    });
+
+    input?.addEventListener('keydown', (e) => {
+      const resultItems = resultsContainer?.querySelectorAll('.search-result');
+      if (!resultItems || resultItems.length === 0) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIndex = (selectedIndex + 1) % resultItems.length;
+        updateSelection(resultItems);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIndex = (selectedIndex - 1 + resultItems.length) % resultItems.length;
+        updateSelection(resultItems);
+      } else if (e.key === 'Enter' && selectedIndex >= 0 && selectedIndex < resultItems.length) {
+        e.preventDefault();
+        (resultItems[selectedIndex] as HTMLAnchorElement).click();
+      }
+    });
+
+    function updateSelection(resultItems: NodeListOf<Element>) {
+      resultItems.forEach((el, idx) => {
+        el.classList.toggle('is-selected', idx === selectedIndex);
+        if (idx === selectedIndex) {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .search-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    color: var(--foreground);
+    background: transparent;
+    border: 0;
+    margin: 0;
+    padding: clamp(1rem, 10vh, 5rem) 1rem 1rem;
+    position: fixed;
+    inset: 0;
+    overflow-y: auto;
+    z-index: 200;
+  }
+
+  .search-dialog[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 42rem);
+    justify-content: center;
+    align-items: start;
+  }
+
+  .search-dialog::backdrop {
+    backdrop-filter: blur(10px);
+    background: oklch(0% 0 0 / 0.65);
+  }
+
+  .search-panel {
+    border: 1px solid oklch(65% 0.16 35 / 0.4);
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    overflow: hidden;
+    box-shadow: 0 24px 64px oklch(0% 0 0 / 0.35), 0 0 0 1px oklch(65% 0.16 35 / 0.2);
+    animation: search-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes search-pop {
+    0% { opacity: 0; transform: scale(0.97) translateY(-0.5rem); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* Campo de Busca */
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  .search-field__icon {
+    width: 18px !important;
+    height: 18px !important;
+    max-width: 18px !important;
+    max-height: 18px !important;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 2.5rem;
+    color: var(--foreground);
+    background: transparent;
+    border: 0;
+    outline: none;
+    font-size: 1.05rem;
+    font-weight: 500;
+    font-family: inherit;
+  }
+
+  .search-input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .search-close-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-full);
+    background: var(--muted);
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-smooth);
+    flex-shrink: 0;
+  }
+
+  .search-close-btn:hover {
+    color: var(--foreground);
+    border-color: var(--foreground);
+  }
+
+  /* Corpo dos Resultados */
+  .search-body {
+    max-height: min(55vh, 28rem);
+    padding: 0.85rem 1.25rem;
+    overflow-y: auto;
+  }
+
+  .search-panel[data-empty] .search-body {
+    display: none;
+  }
+
+  .search-body__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.65rem;
+  }
+
+  .search-heading {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .search-summary {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+  }
+
+  .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  :global(.search-result) {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    background: transparent;
+    border: 1px solid transparent;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    transition: all var(--duration-fast) var(--ease-smooth);
+  }
+
+  :global(.search-result:hover),
+  :global(.search-result.is-selected) {
+    background: var(--muted);
+    border-color: var(--border-strong);
+    transform: translateX(2px);
+  }
+
+  :global(.search-result__top) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  :global(.search-result__title) {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  :global(.search-result__excerpt) {
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  /* Badges Coloridos */
+  :global(.search-badge) {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+  }
+
+  :global(.badge-video) {
+    background: oklch(60% 0.22 25 / 0.15);
+    color: oklch(60% 0.22 25);
+    border: 1px solid oklch(60% 0.22 25 / 0.3);
+  }
+
+  :global(.badge-tool) {
+    background: oklch(65% 0.18 145 / 0.15);
+    color: oklch(50% 0.18 145);
+    border: 1px solid oklch(65% 0.18 145 / 0.3);
+  }
+
+  :global(.badge-course) {
+    background: oklch(75% 0.16 80 / 0.15);
+    color: oklch(55% 0.16 80);
+    border: 1px solid oklch(75% 0.16 80 / 0.3);
+  }
+
+  :global(.badge-guide) {
+    background: oklch(65% 0.18 260 / 0.15);
+    color: oklch(55% 0.18 260);
+    border: 1px solid oklch(65% 0.18 260 / 0.3);
+  }
+
+  :global(.badge-glossary) {
+    background: oklch(65% 0.15 310 / 0.15);
+    color: oklch(55% 0.15 310);
+    border: 1px solid oklch(65% 0.15 310 / 0.3);
+  }
+
+  :global(.badge-default) {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+  }
+
+  /* Sugestões Rápidas */
+  .search-suggestions {
+    padding: 1rem 1.25rem;
+  }
+
+  .search-panel:not([data-empty]) .search-suggestions {
+    display: none;
+  }
+
+  .suggestions-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted-foreground);
+    margin-bottom: 0.65rem;
+  }
+
+  .suggestions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .suggestion-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.85rem;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--foreground);
+    text-decoration: none;
+    transition: all var(--duration-fast) var(--ease-smooth);
+  }
+
+  .suggestion-chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-wash);
+    color: var(--accent);
+  }
+
+  .chip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-video { background: #ef4444; }
+  .dot-tool { background: #10b981; }
+  .dot-course { background: #f59e0b; }
+  .dot-guide { background: #6366f1; }
+
+  /* Rodapé do Modal */
+  .search-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 1.25rem;
+    background: var(--muted);
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  .foot-shortcuts {
+    display: flex;
+    gap: 1rem;
+  }
+
+  kbd {
+    font-family: inherit;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 0.15rem 0.4rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--foreground);
+  }
+
+  :global(.search-empty) {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--muted-foreground);
+  }
+
+  :global(.search-empty p) {
+    font-size: 1rem;
+    color: var(--foreground);
+    margin: 0 0 0.5rem;
+  }
+
+  :global(.search-empty span) {
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 640px) {
+    .suggestions-grid {
+      grid-template-columns: 1fr;
+    }
+    .foot-shortcuts {
+      display: none;
+    }
+  }
+</style>

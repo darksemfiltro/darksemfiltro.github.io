@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { getCollection, render } from 'astro:content';
+import { formatTimestamp, videoTimeLink } from '../../../config/curso-ia';
+
+export async function getStaticPaths() {
+  const allDocs = await getCollection('docs');
+  const courseDocs = allDocs.filter((d) => d.id.startsWith('cursos/ia-para-criadores/') && !d.id.endsWith('index'));
+
+  return courseDocs.map((doc) => {
+    // Extract slug after 'cursos/ia-para-criadores/'
+    const slug = doc.id.replace('cursos/ia-para-criadores/', '').replace(/\.mdx?$/, '');
+    return {
+      params: { slug },
+      props: { doc },
+    };
+  });
+}
+
+const { doc } = Astro.props;
+const { data } = doc;
+const { Content } = await render(doc);
+
+// Obter módulos vizinhos para navegação
+const allDocs = await getCollection('docs');
+const courseModules = allDocs
+  .filter((d) => d.id.startsWith('cursos/ia-para-criadores/') && !d.id.endsWith('index'))
+  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999) || a.id.localeCompare(b.id));
+
+const currentIndex = courseModules.findIndex((m) => m.id === doc.id);
+const prevModule = currentIndex > 0 ? courseModules[currentIndex - 1] : null;
+const nextModule = currentIndex < courseModules.length - 1 ? courseModules[currentIndex + 1] : null;
+
+const prevSlug = prevModule ? prevModule.id.replace('cursos/ia-para-criadores/', '').replace(/\.mdx?$/, '') : null;
+const nextSlug = nextModule ? nextModule.id.replace('cursos/ia-para-criadores/', '').replace(/\.mdx?$/, '') : null;
+---
+
+<BaseLayout
+  title={`${data.title} — Curso IA para Criadores`}
+  description={data.description}
+  type="article"
+>
+  <Header />
+
+  <main id="main-content" class="shell wrap module-main">
+    <article class="reading" data-pagefind-body>
+      <Breadcrumbs
+        items={[
+          { label: 'Cursos', href: '/cursos/ia-para-criadores/' },
+          { label: 'IA para Criadores', href: '/cursos/ia-para-criadores/' },
+          { label: data.title },
+        ]}
+      />
+
+      <header class="module-head animate-in">
+        <div class="module-meta">
+          <span class="kicker">Trilha de Formação · IA para Criadores</span>
+          <span class="pill">Acesso Livre</span>
+        </div>
+
+        <h1 class="module-title">{data.title}</h1>
+        {data.description && <p class="module-lede">{data.description}</p>}
+
+        <div class="module-byline">
+          <img src="/channel_logo.jpg" alt="Dark Sem Filtro" class="module-avatar" width="40" height="40" />
+          <div class="module-credit">
+            <span class="module-author">Dark Sem Filtro</span>
+            <span class="module-time">
+              {data.duration ? data.duration : 'Módulo de Formação Prática'}
+            </span>
+          </div>
+
+          {data.videoStart !== undefined && (
+            <a
+              href={videoTimeLink(data.videoStart)}
+              class="module-jump btn btn-outline btn-sm"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Assistir a partir de {formatTimestamp(data.videoStart)} ↗
+            </a>
+          )}
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <!-- Navegação entre Módulos -->
+      <nav class="module-nav" aria-label="Navegação entre módulos">
+        {prevModule ? (
+          <a href={`/cursos/ia-para-criadores/${prevSlug}/`} class="module-nav-btn prev link-title">
+            <span class="eyebrow">← Módulo Anterior</span>
+            <span class="module-nav-title link-title__text">{prevModule.data.title}</span>
+          </a>
+        ) : (
+          <div />
+        )}
+
+        {nextModule ? (
+          <a href={`/cursos/ia-para-criadores/${nextSlug}/`} class="module-nav-btn next link-title">
+            <span class="eyebrow">Próximo Módulo →</span>
+            <span class="module-nav-title link-title__text">{nextModule.data.title}</span>
+          </a>
+        ) : (
+          <a href="/cursos/ia-para-criadores/" class="module-nav-btn next link-title">
+            <span class="eyebrow">Conclusão →</span>
+            <span class="module-nav-title link-title__text">Voltar ao Índice do Curso</span>
+          </a>
+        )}
+      </nav>
+    </article>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .module-main {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .module-head {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .module-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .module-title {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+    margin-bottom: 0.85rem;
+  }
+
+  .module-lede {
+    font-size: 1.15rem;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .module-byline {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .module-avatar {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+    border: 1.5px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  .module-credit {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .module-jump {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 600px) {
+    .module-byline {
+      flex-wrap: wrap;
+    }
+
+    .module-jump {
+      margin-left: 0;
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .module-author {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  .module-time {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  .module-nav {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .module-nav-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    text-decoration: none;
+    color: inherit;
+    transition: transform var(--duration) var(--ease-spring),
+                border-color var(--duration) var(--ease-smooth),
+                box-shadow var(--duration) var(--ease-smooth);
+  }
+
+  .module-nav-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .module-nav-btn.next {
+    text-align: right;
+  }
+
+  .module-nav-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .module-nav {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

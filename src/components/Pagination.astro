@@ -1,0 +1,108 @@
+---
+import type { Page } from 'astro';
+
+interface Props {
+  page: Page<unknown>;
+  basePath: string;
+}
+
+const { page, basePath } = Astro.props;
+
+function pageUrl(pageNumber: number): string {
+  if (pageNumber <= 1) return basePath;
+  return `${basePath}${pageNumber}/`;
+}
+
+const pageNumbers = Array.from({ length: page.lastPage }, (_, i) => i + 1);
+---
+
+{page.lastPage > 1 && (
+  <nav class="pagination" aria-label="Navegação de páginas">
+    {page.url.prev ? (
+      <a href={page.url.prev} class="btn btn-outline btn-sm page-nav" rel="prev">
+        ← Anterior
+      </a>
+    ) : (
+      <span class="btn btn-outline btn-sm page-nav is-disabled" aria-disabled="true">
+        ← Anterior
+      </span>
+    )}
+
+    <ul class="page-numbers">
+      {pageNumbers.map((num) => (
+        <li>
+          {num === page.currentPage ? (
+            <span class="page-number current" aria-current="page">{num}</span>
+          ) : (
+            <a href={pageUrl(num)} class="page-number">{num}</a>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    {page.url.next ? (
+      <a href={page.url.next} class="btn btn-outline btn-sm page-nav" rel="next">
+        Próxima →
+      </a>
+    ) : (
+      <span class="btn btn-outline btn-sm page-nav is-disabled" aria-disabled="true">
+        Próxima →
+      </span>
+    )}
+  </nav>
+)}
+
+<style>
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 2.5rem 0 4rem;
+    flex-wrap: wrap;
+  }
+
+  .page-nav.is-disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .page-numbers {
+    display: flex;
+    list-style: none;
+    gap: 0.35rem;
+    padding: 0;
+    margin: 0;
+  }
+
+  .page-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    border-radius: var(--radius-full);
+    transition: color var(--duration) var(--ease-smooth),
+                border-color var(--duration) var(--ease-smooth),
+                background-color var(--duration) var(--ease-smooth),
+                transform var(--duration-fast) var(--ease-spring);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+  }
+
+  a.page-number:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  .page-number.current {
+    background: var(--foreground);
+    color: var(--background);
+    border-color: var(--foreground);
+    font-weight: 700;
+  }
+</style>

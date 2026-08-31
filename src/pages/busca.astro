@@ -1,0 +1,715 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+
+// Tags Populares / Curadas para navegação rápida
+const POPULAR_TAGS = [
+  'ia',
+  'youtube',
+  'nicho',
+  'algoritmo',
+  'edicao',
+  'elevenlabs',
+  'ollama',
+  'notebooklm',
+  'remotion',
+  'thumbnails',
+  'monetizacao',
+  'modelos-locais',
+  'analytics',
+  'vram',
+  'roteiro',
+  'cpm',
+  'vox',
+  'sound-design',
+];
+
+const CATEGORY_TABS = [
+  { id: 'all', label: 'Tudo' },
+  { id: 'video', label: 'Vídeos' },
+  { id: 'artigo', label: 'Artigos' },
+  { id: 'ferramenta', label: 'Ferramentas' },
+  { id: 'curso', label: 'Cursos' },
+  { id: 'guia', label: 'Guias' },
+  { id: 'glossario', label: 'Glossário' },
+];
+---
+
+<BaseLayout title="Pesquisar Acervo & Tags" description="Pesquisa avançada com navegação por tags, tipos e palavras-chave em todo o acervo do Dark Sem Filtro.">
+  <Header />
+
+  <main id="main-content" class="shell wrap search-page-main">
+    <Breadcrumbs items={[{ label: 'Busca & Tags' }]} />
+
+    <header class="pagehead animate-in">
+      <p class="eyebrow eyebrow-accent">Índice Geral & Acervo</p>
+      <h1 class="pagehead-title">Pesquisa Completa</h1>
+      <p class="pagehead-lede">
+        Explore todo o ecossistema de vídeos, análises, ferramentas open source, cursos gratuitos e termos técnicos por palavra-chave ou navegação por tags.
+      </p>
+    </header>
+
+    <!-- Campo de Busca Principal -->
+    <div class="search-hero">
+      <div class="search-input-box">
+        <svg class="search-box-icon" viewBox="0 0 24 24" fill="none">
+          <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"></circle>
+          <path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <input
+          type="search"
+          id="page-search-input"
+          class="page-search-input"
+          placeholder="Digite para buscar ou clique nas tags abaixo..."
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Campo de busca"
+        />
+        <button type="button" class="btn btn-solid search-action-btn" id="page-search-btn">
+          Buscar
+        </button>
+      </div>
+
+      <!-- Filtros por Tipo de Conteúdo -->
+      <div class="type-filter-tabs" role="tablist" aria-label="Filtrar por tipo">
+        {CATEGORY_TABS.map((tab, idx) => (
+          <button
+            type="button"
+            class:list={['pill type-tab', { active: idx === 0 }]}
+            data-type-filter={tab.id}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <!-- Sistema de Navegação com Tags -->
+      <div class="tag-navigation-section">
+        <div class="tag-nav-header">
+          <span class="tag-nav-title">Navegar por Tags</span>
+          <button type="button" id="clear-tags-btn" class="tag-clear-btn" style="display: none;">Limpar filtros</button>
+        </div>
+        <div class="tag-cloud">
+          {POPULAR_TAGS.map((tag) => (
+            <button type="button" class="tag-btn" data-tag={tag}>
+              #{tag}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Status e Contador -->
+    <div id="page-search-status" class="search-status" aria-live="polite"></div>
+
+    <!-- Lista de Resultados -->
+    <div id="page-search-results" class="search-results-grid"></div>
+
+    <!-- Dicas de Atalho -->
+    <div class="search-tips">
+      <div class="tip-card">
+        <h3 class="tip-title">⚡ Atalho Global</h3>
+        <p>Você pode abrir a barra de pesquisa suspensa em qualquer página pressionando <kbd>Ctrl + K</kbd> ou <kbd>/</kbd>.</p>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  function initAdvancedSearch() {
+    const input = document.getElementById('page-search-input') as HTMLInputElement | null;
+    const btn = document.getElementById('page-search-btn');
+    const status = document.getElementById('page-search-status');
+    const resultsList = document.getElementById('page-search-results');
+    const tagBtns = document.querySelectorAll('.tag-btn');
+    const typeTabs = document.querySelectorAll('.type-tab');
+    const clearBtn = document.getElementById('clear-tags-btn');
+
+    if (!input || !resultsList || !status) return;
+
+    let items: Array<{ title: string; excerpt: string; href: string; category: string; tags: string[]; date: string; type: string }> = [];
+    let activeTag: string | null = null;
+    let activeType = 'all';
+
+    async function loadIndex() {
+      if (items.length > 0) return;
+      try {
+        const res = await fetch('/search-index.json');
+        if (res.ok) {
+          items = await res.json();
+          // Check URL params on load
+          handleUrlParams();
+        }
+      } catch (e) {
+        console.error('Erro ao carregar índice de busca:', e);
+      }
+    }
+
+    function handleUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q');
+      const tag = params.get('tag');
+
+      if (tag) {
+        selectTag(tag.toLowerCase());
+      } else if (q) {
+        if (input) input.value = q;
+        doSearch();
+      } else {
+        // Show all items by default for exploration
+        doSearch();
+      }
+    }
+
+    function selectTag(tag: string | null) {
+      if (activeTag === tag) {
+        activeTag = null;
+      } else {
+        activeTag = tag;
+      }
+
+      tagBtns.forEach((b) => {
+        const t = b.getAttribute('data-tag');
+        b.classList.toggle('active', t === activeTag);
+      });
+
+      if (clearBtn) {
+        clearBtn.style.display = activeTag || (input && input.value) || activeType !== 'all' ? 'inline-block' : 'none';
+      }
+
+      doSearch();
+    }
+
+    function doSearch() {
+      if (!resultsList || !status) return;
+      const q = input?.value.trim().toLowerCase() || '';
+
+      let filtered = items;
+
+      // Filter by Type
+      if (activeType !== 'all') {
+        filtered = filtered.filter((item) => {
+          const t = (item.type || '').toLowerCase();
+          if (activeType === 'video') return t.includes('vídeo') || t.includes('video');
+          if (activeType === 'artigo') return t.includes('artigo');
+          if (activeType === 'ferramenta') return t.includes('ferramenta');
+          if (activeType === 'curso') return t.includes('curso');
+          if (activeType === 'guia') return t.includes('guia');
+          if (activeType === 'glossario') return t.includes('glossário') || t.includes('glossario');
+          return true;
+        });
+      }
+
+      // Filter by Active Tag
+      if (activeTag) {
+        filtered = filtered.filter((item) => {
+          return (item.tags || []).some((t) => t.toLowerCase() === activeTag);
+        });
+      }
+
+      // Filter by Text Query
+      if (q) {
+        filtered = filtered.filter((item) => {
+          const titleMatch = item.title?.toLowerCase().includes(q);
+          const excerptMatch = item.excerpt?.toLowerCase().includes(q);
+          const tagMatch = item.tags?.some((t) => t.toLowerCase().includes(q));
+          const catMatch = item.category?.toLowerCase().includes(q);
+          return titleMatch || excerptMatch || tagMatch || catMatch;
+        });
+      }
+
+      // Update clear button visibility
+      if (clearBtn) {
+        clearBtn.style.display = activeTag || q || activeType !== 'all' ? 'inline-block' : 'none';
+      }
+
+      // Status info
+      let statusText = `${filtered.length} ${filtered.length === 1 ? 'publicação encontrada' : 'publicações encontradas'}`;
+      if (activeTag) statusText += ` com a tag #${activeTag}`;
+      if (q) statusText += ` para "${input?.value.trim()}"`;
+      if (activeType !== 'all') statusText += ` em ${activeType}`;
+      status.textContent = statusText;
+
+      if (filtered.length === 0) {
+        resultsList.innerHTML = `
+          <div class="search-empty-state">
+            <p class="search-empty-title">Nenhum resultado encontrado</p>
+            <p class="search-empty-sub">Tente selecionar outra tag ou pesquisar por termos mais amplos.</p>
+          </div>
+        `;
+        return;
+      }
+
+      function getBadgeClass(type: string) {
+        const t = (type || '').toLowerCase();
+        if (t.includes('vídeo') || t.includes('video')) return 'badge-video';
+        if (t.includes('ferramenta')) return 'badge-tool';
+        if (t.includes('curso')) return 'badge-course';
+        if (t.includes('guia')) return 'badge-guide';
+        if (t.includes('glossário')) return 'badge-glossary';
+        return 'badge-default';
+      }
+
+      // O índice de busca é construído a partir do conteúdo do repositório, e o
+      // repositório aceita contribuição externa por pull request. Um título ou
+      // tag maliciosos viram HTML aqui dentro, então nada entra sem escape.
+      function esc(valor: unknown) {
+        return String(valor ?? '').replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c)
+        );
+      }
+
+      // href só pode apontar para caminho interno, nunca para javascript:
+      function escHref(valor: unknown) {
+        const href = String(valor ?? '');
+        return /^\/[^/\\]/.test(href) ? esc(href) : '#';
+      }
+
+      resultsList.innerHTML = filtered.map((item) => `
+        <article class="search-card">
+          <div class="search-card__header">
+            <span class="search-badge ${getBadgeClass(item.type)}">${esc(item.type || item.category)}</span>
+            <span class="search-card__date">${esc(item.date)}</span>
+          </div>
+          <h3 class="search-card__title">
+            <a href="${escHref(item.href)}">${esc(item.title)}</a>
+          </h3>
+          ${item.excerpt ? `<p class="search-card__desc">${esc(item.excerpt)}</p>` : ''}
+          ${item.tags && item.tags.length > 0 ? `
+            <div class="search-card__tags">
+              ${item.tags.map((t) => `<span class="card-tag">#${esc(t)}</span>`).join('')}
+            </div>
+          ` : ''}
+          <div class="search-card__footer">
+            <a href="${escHref(item.href)}" class="search-card__link">Acessar conteúdo →</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    input.addEventListener('input', () => doSearch());
+    btn?.addEventListener('click', () => doSearch());
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        doSearch();
+      }
+    });
+
+    tagBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const tag = b.getAttribute('data-tag');
+        selectTag(tag);
+      });
+    });
+
+    typeTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        typeTabs.forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeType = tab.getAttribute('data-type-filter') || 'all';
+        doSearch();
+      });
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      if (input) input.value = '';
+      activeTag = null;
+      activeType = 'all';
+      typeTabs.forEach((t, i) => t.classList.toggle('active', i === 0));
+      tagBtns.forEach((b) => b.classList.remove('active'));
+      doSearch();
+    });
+
+    loadIndex();
+  }
+
+  document.addEventListener('DOMContentLoaded', initAdvancedSearch);
+  document.addEventListener('astro:page-load', initAdvancedSearch);
+</script>
+
+<style>
+  .search-page-main {
+    padding-top: 1.5rem;
+    padding-bottom: 5rem;
+  }
+
+  .pagehead {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pagehead-title {
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    margin: 0.4rem 0 0.75rem;
+  }
+
+  .pagehead-lede {
+    font-size: 1.1rem;
+    max-width: 46rem;
+  }
+
+  /* ─── Search Hero ─── */
+  .search-hero {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    margin-bottom: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    box-shadow: 0 12px 32px oklch(0% 0 0 / 0.05);
+  }
+
+  .search-input-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--background);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-full);
+    padding: 0.35rem 0.65rem 0.35rem 1.25rem;
+    transition: border-color var(--duration-fast) var(--ease-smooth);
+  }
+
+  .search-input-box:focus-within {
+    border-color: var(--accent);
+  }
+
+  .search-box-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+
+  .page-search-input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    outline: none;
+    font-size: 1.05rem;
+    color: var(--foreground);
+    font-family: inherit;
+  }
+
+  .page-search-input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .search-action-btn {
+    border-radius: var(--radius-full);
+    padding: 0.55rem 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  /* ─── Type Filter Tabs ─── */
+  .type-filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .type-tab {
+    cursor: pointer;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+    transition: all var(--duration-fast) var(--ease-smooth);
+    font-size: 0.8125rem;
+  }
+
+  .type-tab:hover {
+    color: var(--foreground);
+    border-color: var(--foreground);
+  }
+
+  .type-tab.active {
+    background: var(--foreground);
+    color: var(--background);
+    border-color: var(--foreground);
+    font-weight: 700;
+  }
+
+  /* ─── Tag Navigation Section ─── */
+  .tag-navigation-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .tag-nav-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .tag-nav-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted-foreground);
+  }
+
+  .tag-clear-btn {
+    background: transparent;
+    border: 0;
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .tag-btn {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8125rem;
+    font-family: var(--font-mono);
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-smooth);
+  }
+
+  .tag-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  .tag-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ─── Status ─── */
+  .search-status {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ─── Grid de Resultados ─── */
+  .search-results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3.5rem;
+  }
+
+  :global(.search-card) {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: all var(--duration) var(--ease-smooth);
+  }
+
+  :global(.search-card:hover) {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px oklch(0% 0 0 / 0.08);
+  }
+
+  :global(.search-card__header) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  :global(.search-card__date) {
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    color: var(--muted-foreground);
+  }
+
+  :global(.search-card__title) {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  :global(.search-card__title a) {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-smooth);
+  }
+
+  :global(.search-card__title a:hover) {
+    color: var(--accent);
+  }
+
+  :global(.search-card__desc) {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    line-height: 1.5;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  :global(.search-card__tags) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+  }
+
+  :global(.card-tag) {
+    font-size: 0.6875rem;
+    font-family: var(--font-mono);
+    color: var(--muted-foreground);
+    background: var(--muted);
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+  }
+
+  :global(.search-card__footer) {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  :global(.search-card__link) {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Badges */
+  :global(.search-badge) {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-full);
+  }
+
+  :global(.badge-video) {
+    background: oklch(60% 0.22 25 / 0.15);
+    color: oklch(60% 0.22 25);
+    border: 1px solid oklch(60% 0.22 25 / 0.3);
+  }
+
+  :global(.badge-tool) {
+    background: oklch(65% 0.18 145 / 0.15);
+    color: oklch(50% 0.18 145);
+    border: 1px solid oklch(65% 0.18 145 / 0.3);
+  }
+
+  :global(.badge-course) {
+    background: oklch(75% 0.16 80 / 0.15);
+    color: oklch(55% 0.16 80);
+    border: 1px solid oklch(75% 0.16 80 / 0.3);
+  }
+
+  :global(.badge-guide) {
+    background: oklch(65% 0.18 260 / 0.15);
+    color: oklch(55% 0.18 260);
+    border: 1px solid oklch(65% 0.18 260 / 0.3);
+  }
+
+  :global(.badge-glossary) {
+    background: oklch(65% 0.15 310 / 0.15);
+    color: oklch(55% 0.15 310);
+    border: 1px solid oklch(65% 0.15 310 / 0.3);
+  }
+
+  :global(.badge-default) {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+  }
+
+  :global(.search-empty-state) {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  :global(.search-empty-title) {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+  }
+
+  :global(.search-empty-sub) {
+    font-size: 0.95rem;
+    color: var(--muted-foreground);
+    margin: 0;
+  }
+
+  /* ─── Dicas ─── */
+  .search-tips {
+    border-top: 1px solid var(--border);
+    padding-top: 2rem;
+  }
+
+  .tip-card {
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .tip-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem;
+  }
+
+  .tip-card p {
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    margin: 0;
+  }
+
+  kbd {
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.4rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+</style>

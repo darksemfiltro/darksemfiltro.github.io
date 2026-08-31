@@ -1,0 +1,1112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { getCollection } from 'astro:content';
+
+// Buscar coleções
+const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+const allTools = await getCollection('tools');
+const allResources = await getCollection('resources');
+
+// Ordenar artigos por data (mais recentes primeiro)
+const sortedArticles = allArticles.sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+
+// Filtra todos os vídeos do canal
+const channelVideos = sortedArticles.filter((a) => a.data.type === 'video');
+
+// Filtra artigos independentes / análises de leitura
+const independentArticles = sortedArticles.filter((a) => a.data.type !== 'video');
+
+// Vídeo em Destaque Principal (Lead Video)
+const leadVideo = channelVideos[0] || sortedArticles[0];
+
+// Últimos 6 vídeos para a home
+const recentVideos = channelVideos.slice(0, 6);
+
+// Contagem por categoria em TODA a biblioteca (usado no estado vazio do filtro)
+const videoCategoryCounts = channelVideos.reduce<Record<string, number>>((acc, v) => {
+  acc[v.data.category] = (acc[v.data.category] ?? 0) + 1;
+  return acc;
+}, {});
+
+// Ferramentas em destaque (DSF oficial primeiro)
+const featuredTools = allTools
+  .sort((a) => (a.data.category === 'dsf' ? -1 : 1))
+  .slice(0, 3);
+
+// Recursos em destaque
+const featuredResources = allResources
+  .filter((r) => r.data.featured)
+  .concat(allResources.filter((r) => !r.data.featured))
+  .slice(0, 4);
+
+const leadDate = leadVideo?.data.publishedAt.toLocaleDateString('pt-BR', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<BaseLayout>
+  <Header />
+
+  <main id="main-content" class="shell wrap main-content">
+    {/* HERO: Manifesto Editorial + Vídeo em Destaque */}
+    {leadVideo && (
+      <section class="channel-hero animate-in" aria-label="Destaque principal do canal">
+        <div class="channel-hero__grid">
+          <!-- Coluna Esquerda: Manifesto do Canal -->
+          <div class="channel-profile">
+            <div class="channel-profile__badge">
+              <span>Canal & Biblioteca no YouTube</span>
+            </div>
+
+            <div class="channel-profile__header">
+              <img src="/channel_logo.jpg" alt="Dark Sem Filtro Logo" class="channel-profile__avatar" width="56" height="56" />
+              <div>
+                <h1 class="channel-profile__name">Dark Sem Filtro</h1>
+                <p class="channel-profile__sub">@darksemfiltro</p>
+              </div>
+            </div>
+
+            <p class="channel-profile__manifesto">
+              Este é um canal e uma biblioteca pública para quem cria conteúdo no YouTube e quer usar inteligência artificial de um jeito que funciona de verdade. Nada de fórmula mágica, nada de promessa de dinheiro fácil.
+            </p>
+
+            <p class="channel-profile__bio">
+              Aqui você encontra análises honestas sobre o mercado, esteiras de automação testadas na prática e as métricas reais de quem edita, publica e erra todo santo dia. <strong>Sempre gratuito, sem curso escondido atrás do vídeo.</strong>
+            </p>
+
+            <!-- Faixa de Estatísticas -->
+            <dl class="channel-stats">
+              <div class="channel-stat">
+                <dt class="channel-stat__value">{channelVideos.length}</dt>
+                <dd class="channel-stat__label">Vídeos do canal</dd>
+              </div>
+              <div class="channel-stat">
+                <dt class="channel-stat__value">100%</dt>
+                <dd class="channel-stat__label">Gratuito</dd>
+              </div>
+              <div class="channel-stat">
+                <dt class="channel-stat__value">{allTools.length}</dt>
+                <dd class="channel-stat__label">{allTools.length === 1 ? 'Ferramenta aberta' : 'Ferramentas abertas'}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Coluna Direita: Vídeo Spotlight Mais Recente -->
+          <div class="spotlight-card">
+            <a href={`/artigos/${leadVideo.id}/`} class="spotlight-media link-title" aria-label={`Assistir vídeo mais recente: ${leadVideo.data.title}`}>
+              {leadVideo.data.youtubeThumbnail && (
+                <div class="spotlight-thumb-wrap">
+                  <img
+                    src={leadVideo.data.youtubeThumbnail}
+                    alt={`Thumbnail: ${leadVideo.data.title}`}
+                    width="640"
+                    height="360"
+                    class="spotlight-thumb-img"
+                  />
+                  <div class="spotlight-play-overlay">
+                    <span class="spotlight-play-btn" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                      </svg>
+                    </span>
+                  </div>
+                  <span class="spotlight-tag">Último vídeo</span>
+                </div>
+              )}
+
+              <div class="spotlight-body">
+                <div class="spotlight-meta">
+                  <span class="pill pill-accent">{leadVideo.data.category}</span>
+                  <time datetime={leadVideo.data.publishedAt.toISOString()}>{leadDate}</time>
+                </div>
+
+                <h2 class="spotlight-title link-title__text">{leadVideo.data.title}</h2>
+                <p class="spotlight-desc">{leadVideo.data.description}</p>
+
+                <div class="spotlight-footer">
+                  <span class="spotlight-cta">Assistir e ler análise →</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {/* 1. SEÇÃO CURSOS & TRILHAS DE APRENDIZADO */}
+    <section class="section reveal" id="cursos" aria-labelledby="heading-cursos">
+      <header class="section-header">
+        <div class="section-header__main">
+          <span class="section-header__kicker">✦ Formação & Trilhas</span>
+          <h2 id="heading-cursos" class="section-header__title">
+            Cursos Estruturados & Guias de Produção
+          </h2>
+          <p class="section-header__desc">
+            Conteúdo técnico passo a passo para dominar IA, esteiras de produção e ferramentas abertas.
+          </p>
+        </div>
+        <a href="/cursos/ia-para-criadores/" class="section-header__link">
+          <span>Ver todos os módulos</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </header>
+
+      <div class="grid grid-2 reveal-group">
+        <a href="/cursos/ia-para-criadores/" class="course-card link-title" aria-label="Curso IA para Criadores">
+          <div class="course-badge">Curso Completo & Gratuito</div>
+          <h3 class="course-title link-title__text">IA para Criadores de Conteúdo</h3>
+          <p class="course-desc">
+            Domine a inteligência artificial do roteiro à pós-produção. Engenharia de contexto, automação com NotebookLM e Gemini, modelos locais com Ollama e esteiras para canais no YouTube.
+          </p>
+          <div class="course-meta">
+            <span>✦ Módulos 100% Práticos</span>
+            <span>✦ Sem Paywall</span>
+            <span class="course-cta">Começar Agora →</span>
+          </div>
+        </a>
+
+        <a href="/guias/" class="course-card link-title" aria-label="Guias de Produção">
+          <div class="course-badge">Guias Técnicos Passo a Passo</div>
+          <h3 class="course-title link-title__text">Esteiras de Produção & Automação</h3>
+          <p class="course-desc">
+            Documentações práticas sobre edição programática com Remotion estilo Vox, instalação de LLMs locais sem gastar com API e pipelines de thumbnails de alta conversão.
+          </p>
+          <div class="course-meta">
+            <span>✦ Scripts & Códigos</span>
+            <span>✦ Atualizado 2026</span>
+            <span class="course-cta">Explorar Guias →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    {/* 2. SEÇÃO VÍDEOS RECENTES DO CANAL */}
+    <section class="section reveal" id="videos" aria-labelledby="heading-videos">
+      <header class="section-header">
+        <div class="section-header__main">
+          <span class="section-header__kicker">✦ YouTube & Produção</span>
+          <h2 id="heading-videos" class="section-header__title">
+            Vídeos Recentes do Canal
+            <span class="section-header__count">{channelVideos.length} vídeos</span>
+          </h2>
+          <p class="section-header__desc">
+            Análises práticas, bastidores e esteiras reais de criação sem fórmulas mágicas.
+          </p>
+        </div>
+        <a href="/artigos/" class="section-header__link">
+          <span>Ver acervo completo</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </header>
+
+      <!-- Filtros por Categoria dos Vídeos -->
+      <div class="category-filters" role="tablist" aria-label="Filtrar vídeos em destaque">
+        <button class="pill filter-tab active" role="tab" aria-selected="true" aria-controls="video-grid" data-cat="all" data-total={channelVideos.length}>Todos ({recentVideos.length})</button>
+        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="realidade-do-nicho" data-total={videoCategoryCounts['realidade-do-nicho'] ?? 0}>Realidade do Nicho</button>
+        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="inteligencia-artificial" data-total={videoCategoryCounts['inteligencia-artificial'] ?? 0}>Inteligência Artificial</button>
+        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="analise-de-mercado" data-total={videoCategoryCounts['analise-de-mercado'] ?? 0}>Análise de Mercado</button>
+        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="estrategia" data-total={videoCategoryCounts['estrategia'] ?? 0}>Estratégia & Algoritmo</button>
+        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="edicao" data-total={videoCategoryCounts['edicao'] ?? 0}>Edição & Retenção</button>
+      </div>
+
+      <!-- Grid dos 6 Vídeos Recentes -->
+      <div class="grid grid-3 reveal-group" id="video-grid" role="tabpanel">
+        {recentVideos.map((video) => (
+          <div class="video-grid-item" data-cat={video.data.category}>
+            <ArticleCard
+              title={video.data.title}
+              description={video.data.description}
+              type={video.data.type}
+              category={video.data.category}
+              publishedAt={video.data.publishedAt}
+              slug={video.id}
+              youtubeThumbnail={video.data.youtubeThumbnail}
+              tags={video.data.tags}
+              featured={video.data.featured}
+            />
+          </div>
+        ))}
+      </div>
+
+      <!-- Estado Vazio: nenhum vídeo desta categoria entre os destaques recentes -->
+      <p class="video-empty-state" id="video-empty-state" hidden>
+        Nenhum vídeo desta categoria está entre os destaques recentes agora, mas o acervo já tem <strong id="video-empty-count"></strong>. <a href="/artigos/">Ver todos os vídeos →</a>
+      </p>
+
+      <!-- Botão para Ver Todos os Vídeos -->
+      <div class="view-all-videos-wrap">
+        <a href="/artigos/" class="btn btn-solid btn-lg view-all-btn">
+          <span>Ver Todos os {channelVideos.length} Vídeos do Canal</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    {/* 3. SEÇÃO ARTIGOS & ENSAIOS INDEPENDENTES */}
+    {independentArticles.length > 0 && (
+      <section class="section reveal" id="artigos" aria-labelledby="heading-artigos">
+        <header class="section-header">
+          <div class="section-header__main">
+            <span class="section-header__kicker">✦ Leituras Aprofundadas</span>
+            <h2 id="heading-artigos" class="section-header__title">
+              Artigos & Ensaios Independentes
+              <span class="section-header__count">{independentArticles.length} ensaios</span>
+            </h2>
+            <p class="section-header__desc">
+              Textos analíticos, guias conceituais e análises de mercado para leitura aprofundada.
+            </p>
+          </div>
+          <a href="/artigos/" class="section-header__link">
+            <span>Explorar biblioteca</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </header>
+
+        <div class="grid grid-2 reveal-group">
+          {independentArticles.slice(0, 4).map((art) => (
+            <ArticleCard
+              title={art.data.title}
+              description={art.data.description}
+              type={art.data.type}
+              category={art.data.category}
+              publishedAt={art.data.publishedAt}
+              slug={art.id}
+              youtubeThumbnail={art.data.youtubeThumbnail}
+              tags={art.data.tags}
+              featured={art.data.featured}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {/* 4. SEÇÃO FERRAMENTAS & AUTOMAÇÕES */}
+    {featuredTools.length > 0 && (
+      <section class="section reveal" id="ferramentas" aria-labelledby="heading-ferramentas">
+        <header class="section-header">
+          <div class="section-header__main">
+            <span class="section-header__kicker">✦ Ecossistema DSF</span>
+            <h2 id="heading-ferramentas" class="section-header__title">
+              Ferramentas & Automações Abertas
+              <span class="section-header__count">{allTools.length} softwares</span>
+            </h2>
+            <p class="section-header__desc">
+              Códigos, esteiras e aplicativos utilitários desenvolvidos para canais no YouTube.
+            </p>
+          </div>
+          <a href="/ferramentas/" class="section-header__link">
+            <span>Ver catálogo completo</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </header>
+
+        <div class="tool-list reveal-group">
+          {featuredTools.map((tool) => (
+            <a href={`/ferramentas/${tool.id}/`} class="tool-row link-title">
+              <span class="tool-row__name link-title__text">{tool.data.title}</span>
+              <span class="tool-row__desc">{tool.data.description}</span>
+              <span class="tool-row__meta">
+                {tool.data.language && <span class="tool-row__lang">{tool.data.language}</span>}
+                <span class:list={['pill', 'tool-row__status', `status-${tool.data.status}`]}>
+                  {tool.data.status === 'active' ? 'Ativo' : tool.data.status === 'beta' ? 'Beta' : tool.data.status === 'planned' ? 'Planejado' : 'Arquivado'}
+                </span>
+                <span class="tool-row__arrow" aria-hidden="true">→</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {/* 5. SEÇÃO RECURSOS & LINKS ÚTEIS */}
+    {featuredResources.length > 0 && (
+      <section class="section reveal" aria-labelledby="heading-recursos">
+        <header class="section-header">
+          <div class="section-header__main">
+            <span class="section-header__kicker">✦ Curadoria Verificada</span>
+            <h2 id="heading-recursos" class="section-header__title">
+              Recursos Verificados & Links Úteis
+              <span class="section-header__count">{allResources.length} itens</span>
+            </h2>
+            <p class="section-header__desc">
+              Softwares, repositórios, bibliotecas e ferramentas de terceiros testadas na prática.
+            </p>
+          </div>
+          <a href="/recursos/" class="section-header__link">
+            <span>Ver todos os recursos</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </header>
+
+        <div class="resources-grid reveal-group">
+          {featuredResources.map((resource) => (
+            <a href={resource.data.url} class="resource-item link-title" target="_blank" rel="noopener noreferrer">
+              <div class="resource-body">
+                <div class="resource-top">
+                  <span class="kicker">{resource.data.category}</span>
+                  <span class:list={['pill', resource.data.free ? 'pill-free' : 'pill-paid']}>
+                    {resource.data.free ? 'Gratuito' : 'Pago'}
+                  </span>
+                </div>
+                <h3 class="resource-title link-title__text">{resource.data.title}</h3>
+                <p class="resource-desc">{resource.data.description}</p>
+              </div>
+              <span class="external-arrow" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {/* SEÇÃO COMUNIDADE & DISCORD */}
+    <section class="section reveal community-section" id="newsletter">
+      <div class="newsletter-box">
+        <div class="newsletter-content">
+          <p class="eyebrow eyebrow-accent">Comunidade Aberta</p>
+          <h2 class="newsletter-title">Junte-se à nossa comunidade no Discord</h2>
+          <p class="newsletter-desc">
+            Troque experiências com outros criadores, tire dúvidas técnicas sobre IA e edição, compartilhe resultados de canais e acompanhe as novidades do Buscador Sem Filtro.
+          </p>
+
+          <div class="community-actions">
+            <a href="https://discord.gg/f89QMBh6UA" target="_blank" rel="noopener noreferrer" class="btn btn-solid btn-lg">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+              </svg>
+              <span>Entrar no Servidor do Discord</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  function initVideoFilters() {
+    const tabs = document.querySelectorAll('.filter-tab');
+    const items = document.querySelectorAll('.video-grid-item');
+    const grid = document.getElementById('video-grid');
+    const emptyState = document.getElementById('video-empty-state');
+    const emptyCount = document.getElementById('video-empty-count');
+
+    if (tabs.length === 0) return;
+
+    const applyFilter = (tab: Element) => {
+      tabs.forEach((t) => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      const cat = tab.getAttribute('data-cat');
+      let visibleCount = 0;
+
+      items.forEach((item) => {
+        const itemCat = item.getAttribute('data-cat');
+        const matches = cat === 'all' || itemCat === cat;
+        (item as HTMLElement).style.display = matches ? 'block' : 'none';
+        if (matches) visibleCount++;
+      });
+
+      const hasNone = visibleCount === 0;
+      if (grid) (grid as HTMLElement).hidden = hasNone;
+      if (emptyState) (emptyState as HTMLElement).hidden = !hasNone;
+      if (hasNone && emptyCount) {
+        const total = tab.getAttribute('data-total') ?? '0';
+        const n = Number(total);
+        emptyCount.textContent = `${total} ${n === 1 ? 'vídeo publicado' : 'vídeos publicados'} sobre o tema`;
+      }
+    };
+
+    tabs.forEach((tab) => {
+      // Sem essa checagem, DOMContentLoaded e astro:page-load (que disparam
+      // ambos no primeiro load) registrariam dois listeners por aba, fazendo
+      // cada clique rodar o filtro duas vezes.
+      if ((tab as HTMLElement).dataset.filterBound === '') return;
+      (tab as HTMLElement).dataset.filterBound = '';
+      tab.addEventListener('click', () => applyFilter(tab));
+    });
+
+    // Ao voltar para a home via navegação SPA, os display:none inline de um
+    // filtro anterior podem sobreviver no DOM restaurado. Reaplicar a aba ativa
+    // garante que a seção sempre abra mostrando "Todos" por padrão.
+    const active = document.querySelector('.filter-tab.active') ?? tabs[0];
+    if (active) applyFilter(active);
+  }
+
+  document.addEventListener('DOMContentLoaded', initVideoFilters);
+  document.addEventListener('astro:page-load', initVideoFilters);
+</script>
+
+<style>
+  .main-content {
+    padding-top: 1.25rem;
+    padding-bottom: 5rem;
+  }
+
+  /* ─── Hero: Manifesto Editorial ─── */
+  .channel-hero {
+    position: relative;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    padding-top: 0.5rem;
+  }
+
+  .channel-hero__grid {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: clamp(1.5rem, 3.5vw, 2.75rem);
+    align-items: center;
+  }
+
+  .channel-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .channel-profile__badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .channel-profile__header {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .channel-profile__avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+    border: 2px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  .channel-profile__name {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  .channel-profile__sub {
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    font-weight: 600;
+    margin: 0.1rem 0 0;
+  }
+
+  .channel-profile__manifesto {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+    margin: 0;
+  }
+
+  .channel-profile__bio {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--muted-foreground);
+    margin: 0;
+  }
+
+  .channel-profile__bio strong {
+    color: var(--foreground);
+    font-weight: 700;
+  }
+
+  .channel-stats {
+    display: flex;
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+    margin: 0.25rem 0 0;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .channel-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .channel-stat__value {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.5vw, 1.85rem);
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .channel-stat__label {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    margin: 0;
+    font-weight: 500;
+  }
+
+  /* ─── Spotlight Card (Direita) ─── */
+  .spotlight-card {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: all var(--duration) var(--ease-smooth);
+    box-shadow: 0 12px 32px oklch(0% 0 0 / 0.08);
+  }
+
+  .spotlight-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 18px 42px oklch(0% 0 0 / 0.14);
+  }
+
+  .spotlight-media {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .spotlight-thumb-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .spotlight-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s var(--ease-smooth);
+  }
+
+  .spotlight-card:hover .spotlight-thumb-img {
+    transform: scale(1.03);
+  }
+
+  .spotlight-play-overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: oklch(0% 0 0 / 0.35);
+    transition: background 0.3s var(--ease-smooth);
+  }
+
+  .spotlight-card:hover .spotlight-play-overlay {
+    background: oklch(0% 0 0 / 0.15);
+  }
+
+  .spotlight-play-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-foreground);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 24px oklch(from var(--accent) l c h / 0.4);
+    transition: transform 0.25s var(--ease-spring);
+  }
+
+  .spotlight-play-btn svg {
+    width: 20px;
+    height: 20px;
+    margin-left: 2px;
+  }
+
+  .spotlight-card:hover .spotlight-play-btn {
+    transform: scale(1.1);
+  }
+
+  .spotlight-tag {
+    position: absolute;
+    top: 0.85rem;
+    left: 0.85rem;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    background: var(--accent);
+    color: var(--accent-foreground);
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px oklch(0% 0 0 / 0.3);
+  }
+
+  .spotlight-body {
+    padding: 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .spotlight-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  .spotlight-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    font-weight: 800;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .spotlight-desc {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    line-height: 1.5;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .spotlight-footer {
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border);
+    margin-top: 0.35rem;
+  }
+
+  .spotlight-cta {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ─── Headers de Seções ─── */
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .section-header__main {
+    max-width: 45rem;
+  }
+
+  .section-header__kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .section-header__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .section-header__count {
+    font-size: 1rem;
+    color: var(--muted-foreground);
+    font-weight: 500;
+    margin-left: 0.5rem;
+  }
+
+  .section-header__desc {
+    font-size: 1rem;
+    color: var(--muted-foreground);
+    margin: 0;
+  }
+
+  .section-header__link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+    padding-bottom: 0.25rem;
+  }
+
+  /* ─── Filtros de Categoria ─── */
+  .category-filters {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .filter-tab {
+    cursor: pointer;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+    transition: all var(--duration-fast) var(--ease-smooth);
+    white-space: nowrap;
+  }
+
+  .filter-tab:hover {
+    color: var(--foreground);
+    border-color: var(--foreground);
+  }
+
+  .filter-tab.active {
+    background: var(--foreground);
+    color: var(--background);
+    border-color: var(--foreground);
+    font-weight: 700;
+  }
+
+  /* ─── Estado Vazio do Filtro de Vídeos ─── */
+  .video-empty-state {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+    background: var(--muted);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+
+  .video-empty-state strong {
+    color: var(--foreground);
+  }
+
+  .video-empty-state a {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ─── Botão Ver Todos os Vídeos ─── */
+  .view-all-videos-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 2.5rem;
+  }
+
+  .view-all-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 1.75rem;
+    font-size: 0.95rem;
+    border-radius: var(--radius-full);
+  }
+
+  /* ─── Cards de Cursos ─── */
+  .course-card {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.5rem, 3vw, 2rem);
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    transition: all var(--duration) var(--ease-smooth);
+  }
+
+  .course-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .course-badge {
+    align-self: flex-start;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--accent-wash);
+    color: var(--accent);
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-full);
+  }
+
+  .course-title {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .course-desc {
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .course-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+
+  .course-cta {
+    margin-left: auto;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ─── Lista Compacta de Ferramentas ─── */
+  .tool-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--card);
+  }
+
+  .tool-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.1rem 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    border-bottom: 1px solid var(--border);
+    transition: background-color var(--duration-fast) var(--ease-smooth);
+  }
+
+  .tool-list a.tool-row:last-child {
+    border-bottom: none;
+  }
+
+  .tool-row:hover {
+    background: var(--muted);
+  }
+
+  .tool-row__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--foreground);
+  }
+
+  .tool-row__desc {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tool-row__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    justify-content: flex-end;
+  }
+
+  .tool-row__lang {
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    color: var(--accent);
+  }
+
+  .tool-row__status {
+    font-size: 0.65rem;
+  }
+
+  .tool-row__status.status-active {
+    background: oklch(65% 0.18 145 / 0.12);
+    color: oklch(50% 0.18 145);
+    border-color: oklch(65% 0.18 145 / 0.3);
+  }
+
+  :root[data-theme="dark"] .tool-row__status.status-active {
+    background: oklch(75% 0.18 145 / 0.15);
+    color: oklch(75% 0.18 145);
+  }
+
+  .tool-row__status.status-beta {
+    background: oklch(75% 0.16 80 / 0.12);
+    color: oklch(55% 0.16 80);
+    border-color: oklch(75% 0.16 80 / 0.3);
+  }
+
+  :root[data-theme="dark"] .tool-row__status.status-beta {
+    background: oklch(80% 0.16 80 / 0.15);
+    color: oklch(80% 0.16 80);
+  }
+
+  .tool-row__status.status-planned {
+    background: oklch(65% 0.16 250 / 0.12);
+    color: oklch(50% 0.16 250);
+    border-color: oklch(65% 0.16 250 / 0.3);
+  }
+
+  .tool-row__status.status-archived {
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+
+  .tool-row__arrow {
+    color: var(--muted-foreground);
+    transition: transform var(--duration-fast) var(--ease-smooth);
+  }
+
+  .tool-row:hover .tool-row__arrow {
+    transform: translateX(3px);
+    color: var(--accent);
+  }
+
+  @media (max-width: 700px) {
+    .tool-row {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+    .tool-row__desc {
+      white-space: normal;
+    }
+    .tool-row__meta {
+      justify-content: flex-start;
+    }
+  }
+
+  /* ─── Grid de Recursos ─── */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 1.25rem;
+  }
+
+  .resource-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: all var(--duration-fast) var(--ease-smooth);
+  }
+
+  .resource-item:hover {
+    border-color: var(--accent);
+    background: var(--muted);
+  }
+
+  .resource-top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .resource-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem;
+  }
+
+  .resource-desc {
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .external-arrow {
+    font-size: 1.2rem;
+    color: var(--muted-foreground);
+  }
+
+  /* ─── Seção de Comunidade ─── */
+  .community-section {
+    padding-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  /* ─── Box de Comunidade ─── */
+  .newsletter-box {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: clamp(2rem, 5vw, 3.5rem);
+    text-align: center;
+  }
+
+  .newsletter-content {
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+
+  .newsletter-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0.5rem 0 1rem;
+  }
+
+  .newsletter-desc {
+    font-size: 1rem;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+    margin: 0 0 1.75rem;
+  }
+
+  .community-actions {
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (max-width: 900px) {
+    .channel-hero__grid {
+      grid-template-columns: 1fr;
+    }
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+  }
+</style>

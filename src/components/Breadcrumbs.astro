@@ -1,0 +1,72 @@
+---
+interface Props {
+  items: Array<{ label: string; href?: string }>;
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label="Trilha de navegação">
+  <ol>
+    <li><a href="/" class="crumb-link">Início</a></li>
+    {items.map((item, i) => (
+      <li>
+        <span class="separator" aria-hidden="true">/</span>
+        {item.href && i < items.length - 1 ? (
+          <a href={item.href} class="crumb-link">{item.label}</a>
+        ) : (
+          <span aria-current="page" class="crumb-current">{item.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs {
+    margin-bottom: 1.5rem;
+    padding-top: 0.5rem;
+  }
+
+  ol {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    margin: 0;
+  }
+
+  .crumb-link {
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    transition: color var(--duration-fast) var(--ease-smooth);
+  }
+
+  .crumb-link:hover {
+    color: var(--accent);
+  }
+
+  .separator {
+    color: var(--border-strong);
+  }
+
+  .crumb-current {
+    color: var(--foreground);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+</style>

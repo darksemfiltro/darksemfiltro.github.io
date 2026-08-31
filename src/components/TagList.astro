@@ -1,0 +1,23 @@
+---
+interface Props {
+  tags: string[];
+}
+
+const { tags } = Astro.props;
+---
+
+{tags.length > 0 && (
+  <div class="tag-list" role="list" aria-label="Tags">
+    {tags.map((tag) => (
+      <span class="pill" role="listitem">#{tag}</span>
+    ))}
+  </div>
+)}
+
+<style>
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+</style>

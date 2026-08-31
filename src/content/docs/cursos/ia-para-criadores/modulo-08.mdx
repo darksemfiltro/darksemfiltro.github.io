@@ -1,0 +1,93 @@
+---
+title: "Módulo 8: Assistentes pessoais e o resto do ecossistema"
+description: "O nível acima do harness: agentes que operam a sua vida, automação agendada, times de agentes em chat e por que acompanhar o Twitter economiza mais que qualquer cupom."
+order: 8
+duration: "16 min de aula"
+videoStart: 9214
+topics:
+  - "Assistentes pessoais e o Hermes"
+  - "Automação agendada com Gemini Spark"
+  - "Buzz: times de humanos e agentes"
+  - "App makers e por que eles não entram aqui"
+  - "Modelos stealth e onde ficar sabendo primeiro"
+tags:
+  - agentes-pessoais
+  - automacao
+  - hermes
+  - buzz
+---
+
+import EditorialAlert from '../../../../components/EditorialAlert.astro';
+
+## Uma categoria acima do harness
+
+Harness e IDE atuam no seu projeto. Mesmo com MCP e skills conectados, eles têm alcance limitado.
+
+**Assistentes pessoais** são o último nível de automação: eles gerenciam processos da sua vida e executam coisas por você como se fossem humanos. Na hierarquia, é o assistente pessoal que controla os seus orquestradores, é ele que dá o prompt inicial.
+
+O principal deles é o **[Hermes](https://github.com/NousResearch/hermes-agent)**. A lógica é a mesma de tudo que a gente viu: você contrata uma API ou um serviço de modelo, conecta o provedor ali dentro e usa livremente. Ele não é uma empresa com modelo próprio, você pluga o modelo que quiser: ChatGPT, MiniMax, Qwen, Grok, Anthropic. E também dá para plugar o OmniRoute local como provedor personalizado, que é o caminho para usar tudo isso de graça.
+
+A diferença de velocidade aparece porque as conexões já estão configuradas e ele roda no seu PC inteiro, com acesso privilegiado. Pedir "envie um e-mail para o meu orientador" é mais rápido nele do que num harness, porque não tem nada para configurar no meio do caminho.
+
+<EditorialAlert type="note" title="Onde isso entra na sua trilha">
+Assistente pessoal é um nível a mais. Domine primeiro o harness. Depois avance para cá. Não tem nada de difícil, mas é conteúdo demais para tentar aprender tudo ao mesmo tempo.
+</EditorialAlert>
+
+## Automação agendada
+
+A funcionalidade mais interessante dos agentes pessoais é o **agendamento**. Você pede uma análise de mercado todos os dias às 9 da manhã e ele entrega, sem você lembrar.
+
+No Hermes isso são os *scheduled jobs*, com templates prontos ou criados por você.
+
+Dá para fazer o mesmo no **Gemini Spark**, dentro da conta Gemini (exige assinatura, e na época da gravação ainda estava em beta e não liberado para todo mundo). Você conecta os aplicativos do Google e monta agendas automáticas.
+
+Dois experimentos reais rodados com isso:
+
+1. **Transcrição automática de playlists.** Funcionou, apesar de lento.
+2. **Monitoramento de canais.** Passando um print da barra de inscrições, ele extraiu os canais e passou a mandar um relatório diário às 9 da manhã: resumo dos vídeos novos de cada criador e um ranqueamento de quais eram úteis para o seu contexto.
+
+O ponto do segundo exemplo é o que interessa. Você pode especificar o seu posicionamento ("sou antiguru, quero conteúdo assim e assado sobre tema X") e escolher criadores em português, inglês e espanhol para mapear. O agente filtra o que faz sentido para você. Isso não exige programar nada.
+
+O relatório pode chegar no próprio chat, por e-mail, e existem formas de conectar com WhatsApp ou Telegram.
+
+<EditorialAlert type="warning" title="Um limite real da API do YouTube">
+Não dá para pedir a lista de canais em que você é inscrito. Essa informação não é aberta, nem via API oficial. Se você quiser mapear os seus, tem que informar quais são.
+</EditorialAlert>
+
+## Buzz: times de humanos e agentes
+
+O **[Buzz](https://buzz.xyz)** é um aplicativo novo do mesmo criador do Twitter, feito pela Block. É basicamente um Discord onde você conecta agentes de forma muito simples.
+
+Você tem uma página de agentes e customiza cada um: escreve o prompt ("você é um agente orquestrador..."), escolhe o modelo e escolhe qual harness ele pode usar. Depois configura workflows: por exemplo, sempre que alguém digitar `/produzir` em um canal, o orquestrador é ativado.
+
+O canal de chat funciona como qualquer Discord. Você digita `/produzir` com um título e os agentes começam a trabalhar ali na conversa, reagindo à mensagem e devolvendo resultado. Um pedido dispara pesquisa, roteiro e título ao mesmo tempo, cada agente devolvendo sua parte ao orquestrador.
+
+O que ele resolve de verdade é **time**. Você adiciona agente ou pessoa dentro do canal e trabalha em equipe com uma interface intuitiva. Dá para compartilhar um servidor, conectar só as pessoas que você quer, e cada uma trazer os próprios agentes.
+
+Os poréns são honestos:
+
+- É **muito recente** e está em fase extremamente beta, cheio de bug. Não coloque projeto sério nele ainda.
+- Usa conexões e protocolos diferentes do que você está acostumado, baseados em criptografia, privacidade e descentralização.
+- Roda localmente com **Docker**, e é pesado. Para usar de verdade, conte com pelo menos 32 GB de RAM e de 8 a 12 GB de VRAM.
+
+Mesmo assim, deixe no radar. É bem provável que apareçam várias ferramentas parecidas com essa até o ano que vem.
+
+## App makers, e por que eles não entram no curso
+
+Existe ainda a categoria dos **app makers**: [Lovable](https://lovable.dev), [Replit](https://replit.com), [Bolt](https://bolt.new) e [v0](https://v0.app). São assistentes prontos que fazem tudo de ponta a ponta, geralmente sites.
+
+São mais fáceis de mexer, e é exatamente esse o problema para o objetivo daqui: **você não tem autonomia e não escolhe nada no processo**. Além disso, são focados em site e sistema, mais úteis para quem trabalha com venda de site do que para quem produz vídeo.
+
+Se o seu caminho for esse, vale olhar. Só não é o foco.
+
+## Onde ficar sabendo das coisas primeiro
+
+Acompanhar a comunidade de IA no Twitter economiza mais dinheiro que qualquer técnica deste curso. Duas razões concretas:
+
+**Modelos stealth.** Empresas lançam modelos de forma anônima, com nome falso, em plataformas como o OpenRouter, para a comunidade testar antes do anúncio. Enquanto está anônimo, geralmente está **de graça**. Um caso recente ficou seis dias circulando sob um codinome, todo mundo testando e tentando adivinhar de quem era, até a empresa assumir. Quando saiu da toca, tinha superado modelos de fronteira e custava uma fração deles. Isso se repete: modelo novo costuma ficar de 3 a 10 dias gratuito.
+
+**Cursos e liberações.** Foi por lá que apareceu a [Claude Academy](https://academy.claude.com), a formação gratuita da Anthropic sobre Claude e Claude Code. E foi por lá que passou uma liberação de 33 dias de uso ilimitado de um dos melhores modelos de vídeo do momento. Isso não aparece no YouTube a tempo.
+
+## Próximo módulo
+
+No [Módulo 9](/cursos/ia-para-criadores/modulo-09/) a gente sai da técnica e entra no que decide o preço de tudo: geopolítica.

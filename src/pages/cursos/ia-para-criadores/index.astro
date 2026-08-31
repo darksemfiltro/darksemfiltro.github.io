@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import VideoEmbed from '../../../components/VideoEmbed.astro';
+import { getCollection, render } from 'astro:content';
+import { COURSE_VIDEO, formatTimestamp } from '../../../config/curso-ia';
+
+const allDocs = await getCollection('docs');
+
+const modules = allDocs
+  .filter((d) => d.id.startsWith('cursos/ia-para-criadores/') && !d.id.endsWith('index'))
+  .map((d) => ({
+    slug: d.id.replace('cursos/ia-para-criadores/', '').replace(/\.mdx?$/, ''),
+    order: d.data.order ?? 999,
+    title: d.data.title,
+    description: d.data.description ?? '',
+    topics: d.data.topics ?? [],
+    duration: d.data.duration,
+    videoStart: d.data.videoStart,
+  }))
+  .sort((a, b) => a.order - b.order);
+
+// Apresentação e índice de links citados vivem em Markdown, não no template
+const overviewDoc = allDocs.find(
+  (d) => d.id === 'cursos/ia-para-criadores/index' || d.id === 'cursos/ia-para-criadores'
+);
+const Overview = overviewDoc ? (await render(overviewDoc)).Content : null;
+---
+
+<BaseLayout
+  title="Curso IA para Criadores"
+  description="Curso completo e gratuito de inteligência artificial aplicada à criação de conteúdo no YouTube: modelos, tokens, APIs, harness, skills, agentes e uma esteira de produção montada com ferramentas abertas."
+>
+  <Header />
+
+  <main id="main-content" class="shell wrap course-main">
+    <Breadcrumbs items={[{ label: 'Cursos', href: '/cursos/ia-para-criadores/' }, { label: 'IA para Criadores' }]} />
+
+    <header class="pagehead animate-in">
+      <p class="eyebrow eyebrow-accent">Curso de Formação Aberta</p>
+      <h1 class="pagehead-title">IA para Criadores</h1>
+      <p class="pagehead-lede">
+        A aula completa de {COURSE_VIDEO.durationLabel} sobre a pilha de inteligência artificial que sustenta um canal,
+        dividida em módulos e com todos os links citados. Nada de prompt mágico: modelo, API, harness, agente e esteira
+        de produção, explicados desde o começo.
+      </p>
+
+      <div class="course-meta-pills">
+        <span class="pill">{modules.length} Módulos</span>
+        <span class="pill">{COURSE_VIDEO.durationLabel} de Aula</span>
+        <span class="pill">Acesso 100% Livre e Gratuito</span>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="deck">
+        <h2 class="deck__title">A Aula Completa</h2>
+        <span class="deck__count">Vídeo Integral</span>
+      </div>
+
+      <VideoEmbed youtubeId={COURSE_VIDEO.id} title={COURSE_VIDEO.title} />
+
+      <p class="course-note">
+        Cada módulo abaixo corresponde a um trecho do vídeo e traz o minuto exato em que aquele assunto começa.
+        Você pode assistir de ponta a ponta ou usar as páginas como consulta, do jeito que preferir.
+      </p>
+    </section>
+
+    <section class="section">
+      <div class="deck">
+        <h2 class="deck__title">Grade de Módulos</h2>
+        <span class="deck__count">Trilha de Aprendizado</span>
+      </div>
+
+      <div class="modules-grid grid grid-2 stagger">
+        {modules.map((mod) => (
+          <article class="module-card">
+            <a href={`/cursos/ia-para-criadores/${mod.slug}/`} class="module-link link-title" aria-label={`Acessar ${mod.title}`}>
+              <div class="module-head">
+                <span class="rank">{String(mod.order).padStart(2, '0')}</span>
+                {mod.videoStart !== undefined && (
+                  <span class="pill">a partir de {formatTimestamp(mod.videoStart)}</span>
+                )}
+              </div>
+
+              <h3 class="module-title link-title__text">{mod.title}</h3>
+              <p class="module-desc">{mod.description}</p>
+
+              {mod.topics.length > 0 && (
+                <div class="module-topics">
+                  <span class="eyebrow">Tópicos abordados:</span>
+                  <ul>
+                    {mod.topics.map((topic) => (
+                      <li>{topic}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div class="module-foot">
+                <span class="btn btn-outline btn-sm">Acessar Módulo →</span>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {Overview && (
+      <section class="section" data-pagefind-body>
+        <div class="deck">
+          <h2 class="deck__title">Sobre o Curso e Todos os Links</h2>
+          <span class="deck__count">Material de Apoio</span>
+        </div>
+
+        <div class="prose course-overview">
+          <Overview />
+        </div>
+      </section>
+    )}
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .course-main {
+    padding-top: 1.5rem;
+    padding-bottom: 4rem;
+  }
+
+  .pagehead {
+    padding-bottom: 2rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pagehead-title {
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    margin: 0.4rem 0 0.75rem;
+  }
+
+  .pagehead-lede {
+    font-size: 1.15rem;
+    max-width: 46rem;
+  }
+
+  .course-meta-pills {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .course-note {
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+    max-width: 46rem;
+  }
+
+  .course-overview {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+  }
+
+  .module-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: transform var(--duration) var(--ease-spring),
+                border-color var(--duration) var(--ease-smooth),
+                box-shadow var(--duration) var(--ease-smooth);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .module-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .module-link {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    gap: 0.85rem;
+  }
+
+  .module-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .module-title {
+    font-size: 1.35rem;
+    margin-top: 0.2rem;
+  }
+
+  .module-desc {
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+    line-height: 1.55;
+  }
+
+  .module-topics {
+    border-top: 1px solid var(--border);
+    padding-top: 0.85rem;
+    margin-top: 0.5rem;
+  }
+
+  .module-topics ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .module-topics li {
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    position: relative;
+    padding-left: 1rem;
+  }
+
+  .module-topics li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .module-foot {
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .course-overview {
+      padding: 1.25rem;
+    }
+  }
+</style>

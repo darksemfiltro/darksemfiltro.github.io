@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getCollection } from 'astro:content';
+
+const allDocs = await getCollection('docs');
+const guides = allDocs
+  .filter((d) => d.id.startsWith('guias/') && !d.id.endsWith('index'))
+  .map((g) => ({
+    id: g.id.replace('guias/', '').replace(/\.mdx?$/, ''),
+    title: g.data.title,
+    description: g.data.description ?? 'Guia detalhado passo a passo de produção e esteiras de criação.',
+  }));
+---
+
+<BaseLayout
+  title="Guias de Produção"
+  description="Processos reais, passo a passo e documentações práticas para criadores de canais dark e faceless no YouTube."
+>
+  <Header />
+
+  <main id="main-content" class="shell wrap guides-main">
+    <Breadcrumbs items={[{ label: 'Guias' }]} />
+
+    <header class="pagehead animate-in">
+      <p class="eyebrow eyebrow-accent">Documentação & Processos</p>
+      <h1 class="pagehead-title">Guias de Produção</h1>
+      <p class="pagehead-lede">
+        Processos reais, passo a passo, sem pular a parte difícil. Cada guia documenta metodologias testadas na prática para criação, estruturação e escala no YouTube.
+      </p>
+    </header>
+
+    <div class="guides-grid grid grid-2 stagger">
+      {guides.map((guide) => (
+        <article class="guide-card">
+          <a href={`/guias/${guide.id}/`} class="guide-link link-title" aria-label={`Ler guia: ${guide.title}`}>
+            <div class="guide-card__head">
+              <span class="kicker">Guia Prático</span>
+              <span class="pill">Passo a Passo</span>
+            </div>
+
+            <h3 class="guide-card__title link-title__text">{guide.title}</h3>
+            <p class="guide-card__desc">{guide.description}</p>
+
+            <div class="guide-card__foot">
+              <span class="btn btn-outline btn-sm">Ler Guia Completo →</span>
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    {guides.length === 0 && (
+      <div class="empty-state">
+        <p>Nenhum guia publicado no momento.</p>
+      </div>
+    )}
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .guides-main {
+    padding-top: 1.5rem;
+    padding-bottom: 4rem;
+  }
+
+  .pagehead {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pagehead-title {
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    margin: 0.4rem 0 0.75rem;
+  }
+
+  .pagehead-lede {
+    font-size: 1.15rem;
+    max-width: 44rem;
+  }
+
+  .guides-grid {
+    padding-bottom: 2rem;
+  }
+
+  .guide-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: transform var(--duration) var(--ease-spring),
+                border-color var(--duration) var(--ease-smooth),
+                box-shadow var(--duration) var(--ease-smooth);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .guide-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .guide-link {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    gap: 0.85rem;
+  }
+
+  .guide-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .guide-card__title {
+    font-size: 1.3rem;
+    margin-top: 0.2rem;
+  }
+
+  .guide-card__desc {
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+    line-height: 1.55;
+  }
+
+  .guide-card__foot {
+    margin-top: auto;
+    padding-top: 0.75rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 0;
+    color: var(--muted-foreground);
+  }
+</style>

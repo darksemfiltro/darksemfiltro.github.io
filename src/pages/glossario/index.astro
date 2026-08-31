@@ -1,0 +1,259 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getCollection } from 'astro:content';
+
+const allDocs = await getCollection('docs');
+const terms = allDocs
+  .filter((d) => d.id.startsWith('glossario/') && !d.id.endsWith('index'))
+  .map((t) => ({
+    id: t.id.replace('glossario/', '').replace(/\.mdx?$/, ''),
+    title: t.data.title,
+    description: t.data.description ?? '',
+    firstLetter: t.data.title.charAt(0).toUpperCase(),
+  }))
+  .sort((a, b) => a.title.localeCompare(b.title));
+
+// Letras disponíveis
+const letters = Array.from(new Set(terms.map((t) => t.firstLetter))).sort();
+---
+
+<BaseLayout
+  title="Glossário Técnico"
+  description="Dicionário prático e direto de termos sobre canais dark, faceless, IA e criação de conteúdo no YouTube."
+>
+  <Header />
+
+  <main id="main-content" class="shell wrap glossary-main">
+    <Breadcrumbs items={[{ label: 'Glossário' }]} />
+
+    <header class="pagehead animate-in">
+      <p class="eyebrow eyebrow-accent">Dicionário Prático</p>
+      <h1 class="pagehead-title">Glossário Editorial</h1>
+      <p class="pagehead-lede">
+        Termos, siglas e conceitos usados no ecossistema do YouTube, canais dark e inteligência artificial. Definições diretas e desmistificadas, sem academicismo inútil.
+      </p>
+    </header>
+
+    <!-- Filtro por Letra / Busca Rápida -->
+    <div class="glossary-controls animate-in">
+      <div class="letter-nav" role="group" aria-label="Filtrar por inicial">
+        <button class="pill letter-btn active" data-letter="all">Todos ({terms.length})</button>
+        {letters.map((letter) => (
+          <button class="pill letter-btn" data-letter={letter}>{letter}</button>
+        ))}
+      </div>
+
+      <div class="glossary-search-field">
+        <input
+          type="search"
+          id="glossary-input"
+          class="field"
+          placeholder="Filtrar termos (ex: CPM, Dark, TTS, IA...)"
+          aria-label="Filtrar termos do glossário"
+        />
+      </div>
+    </div>
+
+    <!-- Grid de Termos -->
+    <div class="terms-grid grid grid-3 stagger" id="terms-grid">
+      {terms.map((term) => (
+        <article class="term-card grid-item" data-letter={term.firstLetter} data-title={term.title.toLowerCase()}>
+          <a href={`/glossario/${term.id}/`} class="term-link link-title" aria-label={`Ver termo: ${term.title}`}>
+            <div class="term-head">
+              <span class="rank">{term.firstLetter}</span>
+              <span class="kicker">Conceito</span>
+            </div>
+
+            <h3 class="term-title link-title__text">{term.title}</h3>
+            <p class="term-desc">{term.description}</p>
+
+            <div class="term-foot">
+              <span class="term-arrow">Definição completa →</span>
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div class="empty-state" id="empty-state" style="display: none;">
+      <p>Nenhum termo encontrado para este filtro.</p>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  const letterButtons = document.querySelectorAll('.letter-btn');
+  const searchInput = document.getElementById('glossary-input') as HTMLInputElement | null;
+  const items = document.querySelectorAll('#terms-grid .grid-item');
+  const emptyState = document.getElementById('empty-state');
+
+  let activeLetter = 'all';
+  let searchTerm = '';
+
+  function applyFilters() {
+    let visibleCount = 0;
+
+    items.forEach((item) => {
+      const el = item as HTMLElement;
+      const letter = el.dataset.letter;
+      const title = el.dataset.title ?? '';
+
+      const matchesLetter = activeLetter === 'all' || letter === activeLetter;
+      const matchesSearch = searchTerm === '' || title.includes(searchTerm);
+
+      if (matchesLetter && matchesSearch) {
+        el.style.display = '';
+        visibleCount++;
+      } else {
+        el.style.display = 'none';
+      }
+    });
+
+    if (emptyState) {
+      emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+  }
+
+  letterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      letterButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeLetter = (btn as HTMLElement).dataset.letter ?? 'all';
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', () => {
+    searchTerm = searchInput.value.trim().toLowerCase();
+    applyFilters();
+  });
+</script>
+
+<style>
+  .glossary-main {
+    padding-top: 1.5rem;
+    padding-bottom: 4rem;
+  }
+
+  .pagehead {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pagehead-title {
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    margin: 0.4rem 0 0.75rem;
+  }
+
+  .pagehead-lede {
+    font-size: 1.15rem;
+    max-width: 44rem;
+  }
+
+  .glossary-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .letter-nav {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .letter-btn {
+    cursor: pointer;
+    background: transparent;
+    font-family: var(--font-mono);
+  }
+
+  .letter-btn.active {
+    background: var(--foreground);
+    color: var(--background);
+    border-color: var(--foreground);
+  }
+
+  .glossary-search-field {
+    max-width: 28rem;
+  }
+
+  .terms-grid {
+    padding-bottom: 2rem;
+  }
+
+  .term-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: transform var(--duration) var(--ease-spring),
+                border-color var(--duration) var(--ease-smooth),
+                box-shadow var(--duration) var(--ease-smooth);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .term-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .term-link {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    gap: 0.65rem;
+  }
+
+  .term-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .term-title {
+    font-size: 1.25rem;
+    margin-top: 0.2rem;
+  }
+
+  .term-desc {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .term-foot {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .term-arrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 0;
+    color: var(--muted-foreground);
+  }
+</style>

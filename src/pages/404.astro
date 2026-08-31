@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout
+  title="404 — Página Não Encontrada"
+  description="Esta página não foi encontrada no acervo do Dark Sem Filtro."
+  noindex={true}
+>
+  <Header />
+
+  <main id="main-content" class="shell wrap error-main">
+    <div class="reading error-box animate-in">
+      <p class="eyebrow eyebrow-accent">Erro 404 · Conteúdo Inexistente</p>
+      <h1 class="error-title">Página não encontrada</h1>
+      <p class="error-lede">
+        O link que você seguiu pode estar quebrado, ter sido removido ou o endereço foi digitado incorretamente.
+      </p>
+
+      <div class="error-search">
+        <a href="/busca/" class="btn btn-solid">
+          Pesquisar no Acervo Editorial →
+        </a>
+        <a href="/" class="btn btn-outline">
+          Voltar para a Página Inicial
+        </a>
+      </div>
+
+      <div class="error-quicklinks">
+        <span class="eyebrow">Acessos Rápidos:</span>
+        <div class="quicklinks-pills">
+          <a href="/artigos/" class="pill">Artigos & Análises</a>
+          <a href="/cursos/ia-para-criadores/" class="pill">Curso de IA</a>
+          <a href="/guias/" class="pill">Guias de Produção</a>
+          <a href="/ferramentas/" class="pill">Ferramentas</a>
+          <a href="/glossario/" class="pill">Glossário Técnico</a>
+          <a href="/recursos/" class="pill">Recursos Verificados</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .error-main {
+    padding: clamp(3rem, 7vw, 6rem) 0;
+    text-align: center;
+  }
+
+  .error-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .error-title {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    margin: 0.5rem 0 1rem;
+  }
+
+  .error-lede {
+    font-size: 1.15rem;
+    color: var(--muted-foreground);
+    max-width: 32rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+
+  .error-search {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .error-quicklinks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    width: 100%;
+  }
+
+  .quicklinks-pills {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+import { getCategoryLabel } from '../config/categories';
+
+interface Props {
+  category: string;
+  size?: 'sm' | 'md';
+}
+
+const { category, size = 'sm' } = Astro.props;
+const label = getCategoryLabel(category);
+---
+
+<span class:list={['category-pill', `size-${size}`]}>{label}</span>
+
+<style>
+  .category-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--accent-wash);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .size-sm {
+    font-size: 0.6875rem;
+    padding: 0.2rem 0.65rem;
+  }
+
+  .size-md {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.85rem;
+  }
+</style>

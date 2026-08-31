@@ -1,0 +1,121 @@
+---
+title: "Guia de ferramentas para criadores: o que usar em cada etapa"
+description: "Ferramentas organizadas por etapa real da produção, com o que cada uma resolve, o que ela não resolve e onde ela cobra de você. Sem link de afiliado e sem lista inflada."
+type: "independent"
+category: "ferramentas"
+tags:
+  - ferramentas
+  - produtividade
+  - produção
+  - workflow
+  - ia
+publishedAt: 2025-03-01
+updatedAt: 2026-08-30
+author: "Dark Sem Filtro"
+featured: true
+draft: false
+tools: []
+relatedArticles:
+  - "ferramentas-e-dicas-gerais-de-ia-para-criadores"
+  - "modelos-locais-ia-guia-vram-custos"
+---
+
+import EditorialAlert from '../../components/EditorialAlert.astro';
+
+Existem centenas de listas de "melhores ferramentas" na internet. A maioria é feita para gerar comissão de afiliado, não para ajudar alguém a produzir. O sintoma é sempre o mesmo: vinte ferramentas listadas, nenhuma limitação mencionada, nenhuma menção a preço real.
+
+Este guia organiza as ferramentas por **etapa real da produção**. Para cada uma, três coisas: o que ela resolve, onde ela falha e como ela cobra. Tudo que aparece aqui está catalogado em [Recursos](/recursos/), com link direto para a fonte oficial.
+
+<EditorialAlert type="note" title="A regra que vale mais que a lista">
+Use o mínimo necessário. Excesso de ferramenta não é produtividade, é fricção: cada uma tem conta, senha, assinatura, atualização e um jeito próprio de exportar arquivo. A pergunta certa nunca é "qual é a melhor ferramenta", é "qual etapa do meu processo está travando".
+</EditorialAlert>
+
+## Antes de tudo: a camada que decide o seu custo
+
+Esta é a parte que a maioria das listas pula, e é a que mais mexe no seu bolso. Antes de escolher qual IA usar, decida **como** você vai pagar por ela.
+
+| Forma | Quando faz sentido | Limite |
+|---|---|---|
+| Interface gratuita | Uso esporádico, teste | Cota diária apertada |
+| Assinatura mensal | Você usa todo dia, várias horas | Teto por janela de 5h e teto semanal |
+| API por demanda | Você produz pouco e concentrado | Nenhum, você paga o que usar |
+
+Se você faz um vídeo por semana e não usa IA no resto da vida, a API quase sempre sai mais barata que os R$ 100 a R$ 130 de uma assinatura. A conta muda completamente se você usa o dia inteiro.
+
+E existe uma terceira via: **roteadores de modelo**.
+
+- **[OpenRouter](https://openrouter.ai)** reúne modelos de praticamente todas as empresas numa chave só, com teto de gasto configurável. Tem uma lista de modelos gratuitos que costuma ficar entre 18 e 20 opções, com modelos bons de verdade. Imagem e vídeo quase nunca aparecem de graça.
+- **[OmniRoute](https://github.com/diegosouzapw/OmniRoute)** é um nível acima: um gateway open source, feito por um brasileiro, que reúne centenas de provedores (mais de cem deles com plano gratuito). Roda como servidor local, então os seus dados não passam pelas empresas.
+
+Isso está explicado em detalhe no [Módulo 4 do curso](/cursos/ia-para-criadores/modulo-04/).
+
+## Pesquisa e planejamento
+
+**[Google Trends](https://trends.google.com)** continua gratuito e continua indispensável para validar se um tema tem demanda real ou se é impressão sua. A limitação: ele mostra interesse relativo, não volume absoluto, e não diz nada sobre concorrência.
+
+**[Buscador Sem Filtro](/ferramentas/buscador-sem-filtro/)** é a ferramenta aberta do canal para pesquisa de mercado no YouTube: busca por data, inscritos, visualizações por dia e engajamento, com engenharia reversa de concorrentes e análise de lacunas de conteúdo. É gratuita e o código está no GitHub.
+
+**[NotebookLM](https://notebooklm.google.com)** entra quando você tem material demais para ler. Você joga PDFs, transcrições e links, e ele responde citando a fonte dentro do seu próprio material, em vez de inventar. É a diferença entre pesquisa assistida e alucinação.
+
+## Roteiro
+
+Roteiro é onde mais gente delega demais e se dá mal. Um roteiro inteiro gerado por IA sem direção editorial sai genérico, e genérico não retém.
+
+O que funciona: usar a IA como **estruturador e crítico**, não como autor. E, se você for automatizar de verdade, o caminho é criar **skills** (procedimentos reutilizáveis em Markdown) em vez de manter um chat eterno de treinamento, que envenena a janela de contexto e degrada a resposta. Está no [Módulo 6](/cursos/ia-para-criadores/modulo-06/).
+
+Para a revisão, a técnica que muda o resultado é separar quem escreve de quem avalia, com critérios objetivos e pontuados. Chamam isso de gauntlet loop, e está no [Módulo 7](/cursos/ia-para-criadores/modulo-07/).
+
+**[Humanizer](/glossario/ia-slop/)** é uma skill que checa o texto contra cerca de 35 padrões típicos de escrita gerada por IA e reescreve o que encontra. Ressalva honesta: foi treinada principalmente para inglês, e em português o ganho é menor.
+
+## Narração e áudio
+
+**[ElevenLabs](https://elevenlabs.io)** continua sendo a referência de qualidade em voz sintética. É pago, e o custo escala rápido com volume.
+
+**[MiniMax Speech](https://minimax.io)** é a alternativa que vale testar antes de assinar qualquer coisa.
+
+Nos roteadores de modelo costumam aparecer provedores de áudio com cota gratuita, o que resolve boa parte dos testes sem gastar nada.
+
+**Gravação própria** continua sendo a opção mais natural, e a mais subestimada. Nenhuma voz sintética entrega a intenção de alguém que entende o que está lendo.
+
+## Imagem, thumbnail e B-roll
+
+**[Flux.1](https://blackforestlabs.ai)** e **[Midjourney](https://midjourney.com)** para geração de imagem. **[ComfyUI](https://github.com/comfyanonymous/ComfyUI)** se você quer controle real do processo e vai rodar local.
+
+Para B-roll sem gerar nada, três bancos com API pública e cota gratuita: **[Pexels](https://www.pexels.com/api/)**, **[Pixabay](https://pixabay.com/api/docs/)** e **[Unsplash](https://unsplash.com/developers)**. Com uma chave de API você automatiza a busca de imagem e vídeo dentro da sua própria esteira, sem entrar no site.
+
+Sobre thumbnail especificamente, existe um artigo inteiro no acervo: [Engenharia de Thumbnails com IA](/artigos/engenharia-de-thumbnails-ia-alta-conversao/).
+
+## Edição
+
+**[DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve)** é gratuito e é profissional de verdade. A curva de aprendizado é real, mas é o melhor investimento de tempo que existe nessa etapa.
+
+**[CapCut](https://www.capcut.com)** resolve edição simples com rapidez. Bom para volume, ruim para identidade visual própria.
+
+E existe uma terceira via que quase ninguém no nicho usa: **motion graphics em código**. Ferramentas como **[HyperFrames](https://github.com/heygen-com/hyperframes)** e **[Remotion](https://www.remotion.dev)** descrevem a animação em HTML, CSS e JavaScript e renderizam para MP4. A vantagem é determinismo: cor, velocidade, posicionamento e timing são parâmetros, não arrasto de mouse. E dá para reaproveitar componentes entre vídeos sem gastar crédito nenhum.
+
+**[OpenMontage](https://github.com/calesthio/OpenMontage)** é o exemplo mais completo disso: um sistema agêntico open source que orquestra a produção inteira, de pesquisa a render, e automatiza B-roll a partir daqueles bancos de mídia.
+
+## Automação e agentes
+
+Aqui está a mudança mais relevante dos últimos meses. Um modelo sozinho não abre arquivo, não roda comando e não lembra da conversa de ontem. Quem faz isso é o **harness**.
+
+- **[OpenCode](https://opencode.ai)**: aberto, agnóstico de modelo, assinatura barata. É a recomendação padrão.
+- **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)**: aberto, tudo é plugin, roda local e via web.
+- **[Claude Code](https://code.claude.com/docs/en/overview)** e **[Codex CLI](https://github.com/openai/codex)**: as opções das empresas grandes.
+- **[Google Antigravity](https://antigravity.google)**: a IDE onde você roda dois ou três desses ao mesmo tempo.
+
+Um nível acima existem os assistentes pessoais, como o **[Hermes](https://github.com/NousResearch/hermes-agent)**, com memória persistente e tarefas agendadas.
+
+## Rodar local
+
+Se privacidade importa, ou se você quer parar de pagar assinatura, **[Ollama](https://ollama.com)** e **[LM Studio](https://lmstudio.ai)** baixam modelos abertos e rodam na sua máquina. O catálogo desses modelos vive no **[Hugging Face](https://huggingface.co)**.
+
+O aviso honesto: um PC que roda os melhores modelos de forma satisfatória custa entre R$ 25 mil e R$ 30 mil. Começar com um modelo de 4 a 7 bilhões de parâmetros numa RTX da linha 3000 com 16 GB de RAM é um bom laboratório, e é isso que a maioria deveria fazer antes de comprar qualquer coisa. Os números estão em [Modelos locais de IA: guia de VRAM e custos](/artigos/modelos-locais-ia-guia-vram-custos/).
+
+## O que este guia não vai te dizer
+
+Que existe uma pilha definitiva. Não existe.
+
+Ferramenta muda rápido, e o que está aqui vai envelhecer. O que não envelhece é entender **onde o seu processo trava** e **como cada camada cobra de você**. Uma pessoa que entende token, contexto e roteamento de modelo escolhe bem qualquer ferramenta nova que aparecer. Uma pessoa que só decorou uma lista precisa de uma lista nova a cada seis meses.
+
+É por isso que o [curso de IA para Criadores](/cursos/ia-para-criadores/) é sobre conceito e não sobre botão.

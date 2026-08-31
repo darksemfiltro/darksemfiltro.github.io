@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getCollection } from 'astro:content';
+import { getCategoryLabel } from '../../config/categories';
+
+const allResources = await getCollection('resources');
+
+// Agrupar por categoria
+const grouped = allResources.reduce<Record<string, typeof allResources>>((acc, r) => {
+  const cat = r.data.category;
+  if (!acc[cat]) acc[cat] = [];
+  acc[cat].push(r);
+  return acc;
+}, {});
+
+const sortedCategories = Object.keys(grouped).sort();
+---
+
+<BaseLayout title="Recursos Recomendados" description="Catálogo verificado de links, bancos de imagens, ferramentas e ativos para criadores.">
+  <Header />
+
+  <main id="main-content" class="shell wrap resources-main">
+    <Breadcrumbs items={[{ label: 'Recursos' }]} />
+
+    <header class="pagehead animate-in">
+      <p class="eyebrow eyebrow-accent">Curadoria Especializada</p>
+      <h1 class="pagehead-title">Recursos Verificados</h1>
+      <p class="pagehead-lede">
+        Softwares de terceiros, APIs, bancos de mídia e referências citadas nos artigos e vídeos do canal. Testados e aprovados na prática.
+      </p>
+    </header>
+
+    {sortedCategories.map((cat) => (
+      <section class="section">
+        <div class="deck">
+          <h2 class="deck__title">{getCategoryLabel(cat)}</h2>
+          <span class="deck__count">{grouped[cat].length} itens</span>
+        </div>
+
+        <div class="resources-grid">
+          {grouped[cat].map((resource) => (
+            <a href={resource.data.url} class="resource-card link-title" target="_blank" rel="noopener noreferrer">
+              <div class="resource-card__body">
+                <div class="resource-card__head">
+                  <span class="kicker">{getCategoryLabel(cat)}</span>
+                  <span class:list={['pill', resource.data.free ? 'pill-free' : 'pill-paid']}>
+                    {resource.data.free ? 'Gratuito' : 'Pago'}
+                  </span>
+                </div>
+                <h3 class="resource-card__title link-title__text">{resource.data.title}</h3>
+                <p class="resource-card__desc">{resource.data.description}</p>
+              </div>
+              <span class="resource-card__icon" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    {allResources.length === 0 && (
+      <div class="empty-state">
+        <p>Nenhum recurso listado no momento.</p>
+      </div>
+    )}
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .resources-main {
+    padding-top: 1.5rem;
+  }
+
+  .pagehead {
+    padding-bottom: 2rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pagehead-title {
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    margin: 0.4rem 0 0.75rem;
+  }
+
+  .pagehead-lede {
+    font-size: 1.1rem;
+    max-width: 44rem;
+  }
+
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  .resource-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: inherit;
+    transition: all var(--duration-fast) var(--ease-smooth);
+  }
+
+  .resource-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px oklch(0% 0 0 / 0.06);
+  }
+
+  .resource-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .resource-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.2rem;
+  }
+
+  .resource-card__title {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  .resource-card__desc {
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+    line-height: 1.45;
+  }
+
+  .pill-free {
+    background: oklch(65% 0.18 145 / 0.12);
+    color: oklch(50% 0.18 145);
+    border-color: oklch(65% 0.18 145 / 0.3);
+  }
+
+  .pill-paid {
+    background: oklch(75% 0.16 80 / 0.12);
+    color: oklch(55% 0.16 80);
+    border-color: oklch(75% 0.16 80 / 0.3);
+  }
+
+  .resource-card__icon {
+    font-size: 1.25rem;
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 0;
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 768px) {
+    .resources-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

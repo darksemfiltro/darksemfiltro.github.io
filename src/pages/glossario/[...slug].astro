@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allDocs = await getCollection('docs');
+  const glossaryDocs = allDocs.filter((d) => d.id.startsWith('glossario/') && !d.id.endsWith('index'));
+
+  return glossaryDocs.map((doc) => {
+    const slug = doc.id.replace('glossario/', '').replace(/\.mdx?$/, '');
+    return {
+      params: { slug },
+      props: { doc },
+    };
+  });
+}
+
+const { doc } = Astro.props;
+const { data } = doc;
+const { Content } = await render(doc);
+
+// Outros termos do glossário
+const allDocs = await getCollection('docs');
+const otherTerms = allDocs
+  .filter((d) => d.id.startsWith('glossario/') && !d.id.endsWith('index') && d.id !== doc.id)
+  .slice(0, 4);
+---
+
+<BaseLayout
+  title={`${data.title} — Glossário Editorial`}
+  description={data.description}
+  type="article"
+>
+  <Header />
+
+  <main id="main-content" class="shell wrap glossary-detail-main">
+    <article class="reading" data-pagefind-body>
+      <Breadcrumbs
+        items={[
+          { label: 'Glossário', href: '/glossario/' },
+          { label: data.title },
+        ]}
+      />
+
+      <header class="term-detail-head animate-in">
+        <div class="term-detail-meta">
+          <span class="kicker">Verbete do Glossário</span>
+          <span class="pill">Conceito Técnico</span>
+        </div>
+
+        <h1 class="term-detail-title">{data.title}</h1>
+        {data.description && <p class="term-detail-lede">{data.description}</p>}
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <!-- Outros Termos -->
+      {otherTerms.length > 0 && (
+        <section class="related-terms-section">
+          <div class="deck">
+            <h2 class="deck__title">Outros Termos do Glossário</h2>
+            <a href="/glossario/" class="deck__link">Ver todos →</a>
+          </div>
+
+          <div class="related-terms-grid grid grid-2">
+            {otherTerms.map((term) => (
+              <a href={`/glossario/${term.id.replace('glossario/', '').replace(/\.mdx?$/, '')}/`} class="related-term-card link-title">
+                <span class="rank">{term.data.title.charAt(0)}</span>
+                <div class="related-term-body">
+                  <h3 class="related-term-title link-title__text">{term.data.title}</h3>
+                  <p class="related-term-desc">{term.data.description}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div class="term-back-cta">
+        <a href="/glossario/" class="btn btn-outline">
+          ← Voltar para o glossário completo
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .glossary-detail-main {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .term-detail-head {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .term-detail-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .term-detail-title {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+    margin-bottom: 0.85rem;
+  }
+
+  .term-detail-lede {
+    font-size: 1.15rem;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+  }
+
+  .related-terms-section {
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .related-terms-grid {
+    gap: 1rem;
+  }
+
+  .related-term-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    text-decoration: none;
+    color: inherit;
+    transition: transform var(--duration) var(--ease-spring),
+                border-color var(--duration) var(--ease-smooth),
+                box-shadow var(--duration) var(--ease-smooth);
+  }
+
+  .related-term-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .related-term-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .related-term-title {
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  .related-term-desc {
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .term-back-cta {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+</style>

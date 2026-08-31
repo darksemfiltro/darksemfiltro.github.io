@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allDocs = await getCollection('docs');
+  const guideDocs = allDocs.filter((d) => d.id.startsWith('guias/') && !d.id.endsWith('index'));
+
+  return guideDocs.map((doc) => {
+    const slug = doc.id.replace('guias/', '').replace(/\.mdx?$/, '');
+    return {
+      params: { slug },
+      props: { doc },
+    };
+  });
+}
+
+const { doc } = Astro.props;
+const { data } = doc;
+const { Content } = await render(doc);
+---
+
+<BaseLayout
+  title={`${data.title} — Guias de Produção`}
+  description={data.description}
+  type="article"
+>
+  <Header />
+
+  <main id="main-content" class="shell wrap guide-detail-main">
+    <article class="reading" data-pagefind-body>
+      <Breadcrumbs
+        items={[
+          { label: 'Guias', href: '/guias/' },
+          { label: data.title },
+        ]}
+      />
+
+      <header class="guide-head animate-in">
+        <div class="guide-meta">
+          <span class="kicker">Guia de Produção · Metodologia Prática</span>
+          <span class="pill">Acesso Livre</span>
+        </div>
+
+        <h1 class="guide-title">{data.title}</h1>
+        {data.description && <p class="guide-lede">{data.description}</p>}
+
+        <div class="guide-byline">
+          <img src="/channel_logo.jpg" alt="Dark Sem Filtro" class="guide-avatar" width="40" height="40" />
+          <div class="guide-credit">
+            <span class="guide-author">Dark Sem Filtro</span>
+            <span class="guide-time">Documentação Técnica</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <div class="guide-footer-cta">
+        <a href="/guias/" class="btn btn-outline">
+          ← Voltar para todos os guias
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .guide-detail-main {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .guide-head {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .guide-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .guide-title {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+    margin-bottom: 0.85rem;
+  }
+
+  .guide-lede {
+    font-size: 1.15rem;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .guide-byline {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .guide-avatar {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+    border: 1.5px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  .guide-credit {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .guide-author {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  .guide-time {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  .guide-footer-cta {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+</style>

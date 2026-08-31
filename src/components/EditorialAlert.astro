@@ -1,0 +1,91 @@
+---
+interface Props {
+  type?: 'note' | 'warning' | 'review' | 'todo';
+  title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+
+const defaults: Record<string, { icon: string; label: string }> = {
+  note: { icon: '✦', label: 'Nota Editorial' },
+  warning: { icon: '▲', label: 'Atenção' },
+  review: { icon: '◉', label: 'Revisão Necessária' },
+  todo: { icon: '■', label: 'A Preencher' },
+};
+
+const config = defaults[type] ?? defaults.note;
+const displayTitle = title ?? config.label;
+---
+
+<aside class:list={['editorial-alert', `alert-${type}`]} role="note">
+  <div class="alert-header">
+    <span class="alert-icon" aria-hidden="true">{config.icon}</span>
+    <strong class="alert-title">{displayTitle}</strong>
+  </div>
+  <div class="alert-body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .editorial-alert {
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin: 1.75rem 0;
+    border-left: 3px solid;
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  .alert-note {
+    border-left-color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  .alert-warning {
+    border-left-color: oklch(75% 0.16 80);
+    background: oklch(75% 0.16 80 / 0.08);
+  }
+
+  .alert-review {
+    border-left-color: var(--foreground);
+    background: var(--muted);
+  }
+
+  .alert-todo {
+    border-left-color: var(--muted-foreground);
+    background: var(--muted);
+  }
+
+  .alert-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .alert-icon {
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+
+  .alert-title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--foreground);
+    letter-spacing: -0.01em;
+  }
+
+  .alert-body {
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+  }
+
+  .alert-body :global(p) {
+    margin: 0;
+  }
+</style>

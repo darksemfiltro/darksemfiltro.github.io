@@ -1,0 +1,122 @@
+---
+title: "Vox Style e Documentário 3D: Guia do Formato Faceless em Alta"
+description: "Como sete tutoriais de criadores estrangeiros revelam o workflow, as ferramentas e os números por trás do formato de documentário animado que domina o faceless hoje."
+type: "independent"
+category: "faceless"
+tags:
+  - faceless
+  - vox-style
+  - documentario-3d
+  - ia-generativa
+  - producao-de-video
+  - automacao
+publishedAt: 2026-08-22
+author: "Dark Sem Filtro"
+featured: false
+draft: false
+tools: []
+relatedArticles: []
+---
+
+import EditorialAlert from '../../components/EditorialAlert.astro';
+
+Nos últimos meses, um estilo específico de vídeo passou a dominar as recomendações de "como criar um canal faceless": documentários animados com recortes de papel em camadas, mapas que se desenham sozinhos e gráficos de barra que sobem na tela, o chamado **Vox style**, e sua variante mais recente, o **documentário 3D** com bonecos tipo manequim narrando casos de crime real.
+
+Este guia sintetiza sete tutoriais publicados por criadores de fora do Brasil (Mark AI Guy, AI Playbook, Matt Loui, MoSidd e Cash-Coach) que ensinam, no detalhe, como montar esse tipo de vídeo do zero. Nenhum desses vídeos é do canal Dark Sem Filtro: são material de referência, analisado aqui como estudo de caso. Os números de audiência citados abaixo são afirmações dos próprios criadores desses vídeos, não dados auditados, e isso fica marcado sempre que aparecem.
+
+---
+
+## O que é "Vox style" (e por que o nome é só um apelido)
+
+Nenhum dos sete vídeos tem qualquer relação com a Vox Media. "Vox style" é o nome que a comunidade de criadores deu a uma estética: fundo estático, camadas de papel com textura, fotografias e documentos com efeito de recorte, uma "trilha" pontilhada que liga um ponto a outro num mapa, e um efeito de "engasgo" proposital na animação (reduzir o FPS para simular stop-motion) que aparece detalhado por Matt Loui como o toque final de praticamente todo vídeo do gênero.
+
+Dentro desse guarda-chuva, os sete vídeos mostram na prática duas famílias de formato:
+
+- **Vox style "papel"**: recortes de fotos, mapas, gráficos e documentos animados sobre um fundo de papel, usado para crime, história, dinheiro e poder, desastres, mistérios e tecnologia (Mark AI Guy, AI Playbook, Matt Loui, MoSidd).
+- **Documentário 3D "manequim"**: personagens em estilo boneco 3D, sem rosto detalhado, narrando casos de true crime em cenários renderizados (Cash-Coach, em dois vídeos separados). Os dois tutoriais desse formato citam explicitamente o canal **FERN** como a referência estética que estão reproduzindo, e o canal **Black Files** como exemplo de canal que cresceu usando esse formato.
+
+Um oitavo formato aparece isolado: **stickman animation** (bonecos-palito), tratado por Mark AI Guy como nicho de vídeos curtos de relacionamento/motivação, mais simples de produzir, mas construído sobre o mesmo tipo de esteira de prompts.
+
+---
+
+## O workflow que se repete em quase todos os vídeos
+
+Apesar de vir de canais e datas diferentes, a esteira de produção descrita nesses tutoriais é quase idêntica de um vídeo para o outro. Vale destacar o padrão, e não qualquer ferramenta específica, porque é isso que realmente define o formato:
+
+### 1. Roteiro via "prompt mestre"
+Cinco dos sete vídeos (Mark AI Guy nos dois tutoriais, AI Playbook e os dois da Cash-Coach) partem de um documento do Google Docs com um "prompt mestre" colado num chatbot (ChatGPT, Claude, DeepSeek, Gemini, Grok ou Qwen, dependendo do vídeo). Matt Loui foge desse padrão por ser puramente sobre edição, e MoSidd, como visto adiante, substitui essa etapa por um script já pronto. Esse prompt conduz uma conversa estruturada: escolher nicho → receber de 10 a 50 ideias de vídeo → escolher uma → definir a duração → gerar o roteiro. Nos vídeos da Cash-Coach, o chatbot também recebe um PDF de 45 páginas ("model PDF") com o padrão de escrita e ritmo do nicho. No tutorial Vox de Mark AI Guy e no vídeo de agosto da Cash-Coach, o chatbot ainda pesquisa a história real na web (notícias, fóruns, resultados do Google) antes de escrever o roteiro, para reduzir alucinação. Os exemplos usados nos vídeos são casos reais: o desaparecimento do voo MH370 (Mark AI Guy), a expansão global da Coca-Cola (AI Playbook), o grupo de ransomware LockBit (Cash-Coach) e o roubo de US$ 500 milhões em obras de arte do Museu Isabella Stewart Gardner em 1990 (Cash-Coach).
+
+Um ponto concreto e não-óbvio, citado no vídeo de junho da Cash-Coach: pegar o roteiro de um canal existente e só parafraseá-lo viola as regras de conteúdo reciclado/inautêntico do YouTube. A recomendação dada é usar o material de referência apenas para absorver o *padrão* de escrita do nicho e gerar tópicos genuinamente novos, sem reescrever vídeos alheios.
+
+### 2. Imagens: testar vários modelos gratuitos em paralelo
+Os dois vídeos da Cash-Coach mostram, na prática, gerar a mesma imagem em dois ou três geradores ao mesmo tempo (Google Flow com Nano Banana/Nano Banana 2, Gemini, GPT Image, Meta AI, TikTok Symphony) e escolher manualmente o melhor resultado antes de seguir adiante. Os demais vídeos usam um único gerador de imagem do início ao fim. A comparação lado a lado não é regra em todo o formato, é um diferencial específico da esteira da Cash-Coach.
+
+### 3. Animação: encadear clipes pelo "último frame"
+No tutorial de stickman, Mark AI Guy usa o frame final de cada clipe gerado como imagem inicial do clipe seguinte: captura o último quadro do vídeo, arrasta de volta para a linha do tempo do Google Flow e anima a partir dali, o que mantém a continuidade visual do personagem entre cenas sem precisar regerá-lo do zero a cada corte. Já os vídeos de Vox style em papel (AI Playbook, e a versão Vox do próprio Mark AI Guy) preferem gerar todas as imagens de uma vez e animar cada uma isoladamente com um "prompt de animação universal", sem esse encadeamento. As ferramentas de vídeo citadas ao longo dos sete vídeos incluem Google Flow (modelo OmniFlash ou VO3.1), Gemini, Higgsfield (modelo SeaDance, pago, mas descrito nos dois vídeos da Cash-Coach como o de melhor qualidade nos testes lado a lado), Google Vids e D-Gen.
+
+### 4. Voz
+ElevenLabs (modelo V3, com tags de emoção como `[whisper]` ou `[laughs]` entre colchetes) aparece como a opção preferida em três vídeos, sempre com a ressalva de que tem cota paga. As alternativas gratuitas citadas: Noise AI (~2.000 créditos/dia), CapCut TTS (uso ilimitado, mas com consistência de voz variável entre gerações, segundo os próprios criadores) e Microsoft Clipchamp (geração ilimitada, mas preterido pelos criadores em favor do ElevenLabs "pela qualidade"). Um detalhe técnico específico do vídeo da Cash-Coach de agosto: gerar a narração em blocos de até ~40 palavras, porque blocos maiores tendem a sair com glitches no ElevenLabs.
+
+### 5. Trilha sonora
+Recomendação repetida: preferir música gerada por IA (Suno AI) a bibliotecas de "royalty-free" prontas, porque parte desse acervo carrega Content ID e pode gerar reivindicação de direitos autorais mesmo sendo "gratuito para uso".
+
+### 6. Edição final no CapCut
+Os cinco vídeos que seguem o fluxo de prompt mestre (Mark AI Guy ×2, AI Playbook, Cash-Coach ×2) fecham no CapCut; MoSidd é a exceção, renderizando direto pelo Claude Code/Remotion ou finalizando trilha e voz no Adobe Premiere Pro. O tutorial de Matt Loui é o mais tecnicamente denso dos sete: mostra, camada por camada, como montar manualmente os elementos que compõem o "olhar Vox": textura de papel com chroma key, grid semi-transparente, efeito de recorte com máscara e keyframes de transformação, animação de mapa com traçado desenhado à mão (feito no Canva e reimportado), gráfico de barras animado com keyframes escalonados, efeito de destaque de texto com blend mode "escurecer", e o efeito final de "FPS lag" (reduzir a taxa de quadros para ~40 e simular stop-motion) que dá à animação aquele ar de recorte físico em vez de motion graphics digital limpo.
+
+### 7. Branding do canal
+Nos dois vídeos da Cash-Coach, a criação do canal é mostrada ao vivo: o chatbot sugere nomes ("Zero Files", "Trace Documentary", "Vault Files"), descrição curta e prompts de logo; o banner é montado no Canva respeitando a "zona segura" que o YouTube exibe de forma diferente em mobile, desktop e TV.
+
+---
+
+## A exceção: produção via código em vez de prompts
+
+O vídeo de MoSidd foge do padrão dos outros seis. Em vez de encadear prompts em apps de IA generativa para cada cena, ele usa o **Claude Code** para escrever componentes **Remotion** (React) que animam recortes de imagem estáticos (gerados via MCP conectado a Magnific e Higgsfield) com funções de animação programáticas (`spring` e `interpolate`) descritas em linguagem natural ("anime a Casa Branca surgindo primeiro, seguida por Trump e Kamala, com atraso entre eles") e traduzidas em código pelo agente.
+
+A vantagem prática apontada no vídeo: como a animação é código, ela não consome créditos de geração de vídeo por clipe: só a geração inicial das imagens estáticas depende de crédito. A desvantagem implícita, não dita no vídeo, é que exige configurar MCP, estrutura de pastas por cena e depuração de erros do Remotion, uma barreira de entrada mais alta que simplesmente colar prompts num app.
+
+---
+
+## Os números citados: por que merecem leitura cética
+
+<EditorialAlert type="warning" title="Números não verificados">
+Os números abaixo são citados pelos próprios criadores dos vídeos analisados, sem printscreen do YouTube Analytics nem fonte externa auditável. Trate-os como alegações de vídeo, não como dados confirmados.
+</EditorialAlert>
+
+- No vídeo de junho/2026, a Cash-Coach afirma que o canal **Black Files** tinha então cerca de **400 mil inscritos**, construído com animações 3D estilo manequim.
+- No vídeo de agosto/2026, a mesma criadora afirma que o **Black Files** gerou **cerca de 5 milhões de visualizações no último mês**, que "outro canal" fez **4,3 milhões de visualizações em 7 dias**, e que um canal chamado **Lumi** passou de **1 milhão de visualizações em uma semana**.
+- Em ambos os vídeos, a criadora estima o RPM do nicho em **"pelo menos US$ 10 por mil"** (junho) e depois **"pelo menos US$ 9 por mil"** (agosto). Em nenhum dos dois casos isso vem de um relatório de monetização mostrado na tela. A própria criadora explica que chegou a esse número "pelo tipo de audiência" (majoritariamente EUA, Reino Unido e Canadá), ou seja, é uma estimativa de RPM regional, não um valor medido.
+
+Vale notar que o próprio RPM estimado caiu de US$ 10 para US$ 9 em cerca de sete semanas entre um vídeo e outro, o que já é, por si só, um indício de que esse tipo de número muda rápido e não deveria ser tratado como garantia por quem está decidindo entrar no nicho.
+
+---
+
+## O que os vídeos não dizem (e vale notar)
+
+- **Os tutoriais também são funil.** Os dois vídeos da Cash-Coach direcionam o espectador para a comunidade própria da criadora no Skool para pegar o prompt mestre: no vídeo de junho ela chama a comunidade de "completamente gratuita"; no vídeo de agosto, a descrição linka duas páginas Skool diferentes ("automation-bootcamp-cashcoach" e "automation-network") sem informar preço; Matt Loui divulga sua própria comunidade "CapCut Lab", uma loja de assets digitais e um link de afiliado do próprio CapCut; Mark AI Guy usa a tática de "comente uma palavra e eu te mando o prompt de graça" para crescer uma comunidade no Telegram em ambos os vídeos dele. Isso não invalida o conteúdo técnico, que é genuinamente detalhado, mas é bom saber que o objetivo final de quem ensina não é só ensinar.
+- **"100% gratuito" tem letra miúda.** Praticamente todos os vídeos anunciam "sem ferramentas pagas" no título, mas nos testes lado a lado dentro dos próprios vídeos, o resultado de melhor qualidade costuma vir do Higgsfield (modelo SeaDance), que é pago, como os próprios criadores admitem no meio da explicação.
+- **Os limites gratuitos mudam entre um vídeo e outro do mesmo assunto.** No tutorial de agosto/2026 sobre Vox style, o Google Flow é descrito com 50 créditos gratuitos por dia; no tutorial de junho/2026 da Cash-Coach, o mesmo Google Flow aparece com ~200 créditos por mês (10 créditos por clipe de 8 segundos, cerca de 20 clipes) e um plano "Pro" por ~US$ 2. Isso é sintoma de como esses limites de plataforma mudam com frequência: qualquer número específico de crédito citado em um tutorial de "ferramenta gratuita" deve ser conferido na hora, não assumido como permanente.
+- **Nenhum vídeo mostra retenção, CTR ou dados de desmonetização reais**, apesar de os dois vídeos da Cash-Coach prometerem, logo na introdução, "dicas para proteger o canal contra desmonetização". A promessa aparece cedo, mas o desenvolvimento prático de moderação de conteúdo é raso ou é empurrado para "um vídeo futuro" que não está entre os sete analisados aqui.
+
+---
+
+## Lições que resistem à leitura cética
+
+Tirando o hype de audiência e RPM, ficam algumas práticas concretas e replicáveis:
+
+1. **Testar o mesmo prompt em 2–3 geradores de imagem/vídeo antes de escolher**, como fazem os dois vídeos da Cash-Coach, reduz a dependência de um único modelo e melhora as chances de um resultado consistente; vale a pena mesmo fora desse nicho específico.
+2. **Encadear cenas pelo frame final** (técnica mostrada no tutorial de stickman) é uma forma barata de manter um personagem ou cenário consistente entre clipes gerados por IA, sem precisar regerar a referência a cada corte.
+3. **Roteiro baseado em fatos reais e pesquisados**, não em paráfrase de vídeo alheio, é citado explicitamente como exigência das políticas de conteúdo do YouTube, e não apenas como boa prática editorial.
+4. **Música 100% gerada por IA reduz risco de Content ID** em relação a bancos de "royalty-free" tradicionais, algo que vale para qualquer canal faceless, não só para documentário animado.
+5. **Duas filosofias de produção coexistem**: encadear prompts em apps de consumo (mais acessível, mais dependente de créditos e testes manuais) versus animação programática via código com Claude Code + Remotion (menor custo variável por clipe, maior barreira técnica de entrada). A escolha entre as duas é uma decisão de trade-off, não uma questão de "a certa e a errada".
+
+---
+
+## Fontes
+
+- **How To Create Stickman Animation Videos Using AI (100% FREE) Full Tutorial** — Mark Ai Guy — [youtube.com/watch?v=KXV9naerCg8](https://www.youtube.com/watch?v=KXV9naerCg8)
+- **How To Create VOX STYLE Animation 100% FREE (NO PAID TOOLS)** — Mark Ai Guy — [youtube.com/watch?v=_9YXliQTAkg](https://www.youtube.com/watch?v=_9YXliQTAkg)
+- **How to Make Viral Vox-Style Videos with AI (Complete Tutorial)** — AI Playbook — [youtube.com/watch?v=cXQuNBZA0FA](https://www.youtube.com/watch?v=cXQuNBZA0FA)
+- **Create a VOX style Documentary in CapCut (for free)** — Matt Loui — [youtube.com/watch?v=NgUfE7kLWgg](https://www.youtube.com/watch?v=NgUfE7kLWgg)
+- **I Made Vox-Style Motion Graphics Using Only Claude Code & Remotion** — MoSidd — [youtube.com/watch?v=7wuYBfE131U](https://www.youtube.com/watch?v=7wuYBfE131U)
+- **How I Create UNLIMITED 3D Documentary with AI | 100% FREE Forever** — Cash-Coach — [youtube.com/watch?v=o05wEF6Dxug](https://www.youtube.com/watch?v=o05wEF6Dxug)
+- **Create UNLIMITED 3D Documentary with AI | 100% FREE Forever** — Cash-Coach — [youtube.com/watch?v=Uofgx-ugrXc](https://www.youtube.com/watch?v=Uofgx-ugrXc)

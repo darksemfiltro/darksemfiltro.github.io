@@ -1,0 +1,153 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Pagination from '../../components/Pagination.astro';
+import { getCollection } from 'astro:content';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+  const articles = allArticles.sort(
+    (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+  );
+  return paginate(articles, { pageSize: 9 });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const articles = page.data;
+---
+
+<BaseLayout title="Vídeos e Análises" description="Biblioteca completa de vídeos, análises e tutoriais sobre canais dark, YouTube e IA.">
+  <Header />
+
+  <main id="main-content" class="shell wrap listing-main">
+    <Breadcrumbs items={[{ label: 'Vídeos & Análises' }]} />
+
+    <header class="pagehead animate-in">
+      <p class="eyebrow eyebrow-accent">Biblioteca de Conteúdo</p>
+      <h1 class="pagehead-title">Vídeos & Análises Sem Filtro</h1>
+      <p class="pagehead-lede">
+        Análises aprofundadas de cada episódio do canal, metodologias reais de produção, testes de ferramentas e desconstrução de mitos do YouTube.
+      </p>
+    </header>
+
+    <!-- Filtros em Pills -->
+    <div class="filters" role="group" aria-label="Filtrar tipo de conteúdo">
+      <button class="pill filter-pill active" data-filter="all">Todos ({page.total})</button>
+      <button class="pill filter-pill" data-filter="video">Vídeos do Canal</button>
+      <button class="pill filter-pill" data-filter="independent">Artigos & Guias</button>
+    </div>
+
+    <!-- Grid de artigos -->
+    <div class="articles-grid grid grid-3 stagger" id="articles-grid">
+      {articles.map((article) => (
+        <div data-type={article.data.type} data-category={article.data.category} class="grid-item">
+          <ArticleCard
+            title={article.data.title}
+            description={article.data.description}
+            type={article.data.type}
+            category={article.data.category}
+            publishedAt={article.data.publishedAt}
+            slug={article.id}
+            youtubeThumbnail={article.data.youtubeThumbnail}
+            tags={article.data.tags}
+            featured={article.data.featured}
+          />
+        </div>
+      ))}
+    </div>
+
+    {articles.length === 0 && (
+      <div class="empty-state">
+        <p>Nenhum artigo publicado no momento.</p>
+      </div>
+    )}
+
+    <Pagination page={page} basePath="/artigos/" />
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll('.filter-pill');
+  const items = document.querySelectorAll('#articles-grid .grid-item');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = (btn as HTMLElement).dataset.filter;
+
+      buttons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      items.forEach((item) => {
+        const el = item as HTMLElement;
+        if (filter === 'all' || el.dataset.type === filter) {
+          el.style.display = '';
+        } else {
+          el.style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .listing-main {
+    padding-top: 1.5rem;
+  }
+
+  .pagehead {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pagehead-title {
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    margin: 0.4rem 0 0.75rem;
+  }
+
+  .pagehead-lede {
+    font-size: 1.1rem;
+    max-width: 44rem;
+  }
+
+  .filters {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-pill {
+    cursor: pointer;
+    font-size: 0.8125rem;
+    padding: 0.4rem 1rem;
+    background: transparent;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .filter-pill.active {
+    background: var(--foreground);
+    color: var(--background);
+    border-color: var(--foreground);
+  }
+
+  .articles-grid {
+    padding-bottom: 2rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 0;
+    color: var(--muted-foreground);
+  }
+</style>
