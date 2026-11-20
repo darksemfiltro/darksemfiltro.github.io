@@ -48,6 +48,25 @@ const articles = defineCollection({
     // Relações
     tools: z.array(z.string()).default([]),
     relatedArticles: z.array(z.string()).default([]),
+
+    // Materiais complementares do vídeo (Gists, prompts, links citados)
+    gists: z.array(
+      z.object({
+        title: z.string(),
+        url: z.string().url(),
+        description: z.string().optional(),
+        filesCount: z.number().optional(),
+        kind: z.enum(['gist', 'prompt', 'repo']).default('gist'),
+      })
+    ).default([]),
+    citedLinks: z.array(
+      z.object({
+        title: z.string(),
+        url: z.string().url(),
+        note: z.string().optional(),
+        category: z.enum(['ferramenta', 'fonte', 'video', 'guia']).default('ferramenta'),
+      })
+    ).default([]),
   }),
 });
 

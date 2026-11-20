@@ -8,21 +8,25 @@ import { getCollection } from 'astro:content';
 
 const allTools = await getCollection('tools');
 
-const dsfTools = allTools.filter((t) => t.data.category === 'dsf');
-const generalTools = allTools.filter((t) => t.data.category !== 'dsf');
+const dsfTools = allTools
+  .filter((t) => t.data.category === 'dsf')
+  .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+const generalTools = allTools
+  .filter((t) => t.data.category !== 'dsf')
+  .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 ---
 
-<BaseLayout title="Ferramenta Aberta" description="Conheça o Buscador Sem Filtro, ferramenta gratuita e de código aberto criada pelo Dark Sem Filtro para pesquisa no YouTube.">
+<BaseLayout title="Ferramentas Abertas" description="Conheça as ferramentas, skills e motores gratuitos e abertos criados pelo Dark Sem Filtro para criadores no YouTube.">
   <Header />
 
   <main id="main-content" class="shell wrap tools-main">
     <Breadcrumbs items={[{ label: 'Ferramentas' }]} />
 
     <header class="pagehead animate-in">
-      <p class="eyebrow eyebrow-accent">Projeto Open Source</p>
-      <h1 class="pagehead-title">Ferramenta do Dark Sem Filtro</h1>
+      <p class="eyebrow eyebrow-accent">Projetos Abertos</p>
+      <h1 class="pagehead-title">Ferramentas do Dark Sem Filtro</h1>
       <p class="pagehead-lede">
-        O Buscador Sem Filtro foi criado para pesquisar nichos, fazer engenharia reversa de concorrentes e analisar métricas reais do YouTube sem depender de achismo.
+        Skills, automações e utilitários gratuitos e públicos criados para pesquisar nichos, clonar fluxos de estúdio e montar vídeos sem depender de assinaturas caras.
       </p>
     </header>
 
@@ -30,8 +34,8 @@ const generalTools = allTools.filter((t) => t.data.category !== 'dsf');
     <section class="tool-section" aria-labelledby="heading-dsf-tools">
       <div class="deck">
         <h2 id="heading-dsf-tools" class="deck__title">
-          Desenvolvida pelo Dark Sem Filtro
-          <span class="deck__count">{String(dsfTools.length).padStart(2, '0')} oficial</span>
+          Desenvolvidas pelo Dark Sem Filtro
+          <span class="deck__count">{String(dsfTools.length).padStart(2, '0')} {dsfTools.length === 1 ? 'oficial' : 'oficiais'}</span>
         </h2>
       </div>
 
@@ -41,7 +45,7 @@ const generalTools = allTools.filter((t) => t.data.category !== 'dsf');
             <div class="dsf-hero-tool__content">
               <div class="dsf-hero-tool__badges">
                 <span class="pill pill-accent">OFICIAL DSF</span>
-                <span class="pill pill-free">100% Gratuito & Open Source</span>
+                <span class="pill pill-free">100% Gratuito & Código Aberto</span>
                 {tool.data.language && <span class="pill">{tool.data.language}</span>}
               </div>
 
@@ -133,6 +137,12 @@ const generalTools = allTools.filter((t) => t.data.category !== 'dsf');
   }
 
   /* ─── Spotlight DSF Tool ─── */
+  .dsf-tools-spotlight {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
   .dsf-hero-tool {
     background: var(--card);
     border: 2px solid var(--border-strong);

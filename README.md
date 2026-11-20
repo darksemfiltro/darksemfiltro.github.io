@@ -50,7 +50,14 @@ Uma seleção de ferramentas, sites e materiais externos úteis para criadores. 
 
 ### Ferramentas
 
-O **[Buscador Sem Filtro](https://darksemfiltro.github.io/ferramentas/buscador-sem-filtro/)** é, no momento, a única ferramenta própria do projeto. Qualquer outro serviço citado no site pertence aos respectivos responsáveis.
+Projetos abertos mantidos pelo Dark Sem Filtro:
+
+- **[Clonar Programa](https://darksemfiltro.github.io/ferramentas/clonar-programa/):** skill gratuita com REA e Playwright para reconstruir programas e estúdios com método.
+- **[DarkNiche](https://darksemfiltro.github.io/ferramentas/darkniche/):** skill (`analise-mercado-yt`) e notebook no Google Colab para análise de nichos do YouTube com veredito GO, TESTAR ou EVITAR.
+- **[Automação Catálogo](https://darksemfiltro.github.io/ferramentas/automacao-catalogo/):** guia e motor gratuitos para vídeos explicativos no formato "todos os tipos de X" em português com HyperFrames.
+- **[Buscador Sem Filtro](https://darksemfiltro.github.io/ferramentas/buscador-sem-filtro/):** ferramenta em Python para pesquisa de nichos e engenharia reversa de concorrentes via YouTube Data API.
+
+Qualquer outro serviço citado no site pertence aos respectivos responsáveis.
 
 ### Glossário
 

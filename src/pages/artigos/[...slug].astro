@@ -4,8 +4,10 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
+import VideoResources from '../../components/VideoResources.astro';
 import CitedTools from '../../components/CitedTools.astro';
 import RelatedArticles from '../../components/RelatedArticles.astro';
+import { getCategoryLabel } from '../../config/categories';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -20,6 +22,10 @@ const { article } = Astro.props;
 const { data } = article;
 const { Content } = await render(article);
 
+const wordCount = (article.body ?? '').trim().split(/\s+/).filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.ceil(wordCount / 220));
+const categoryLabel = getCategoryLabel(data.category);
+
 const allTools = await getCollection('tools');
 const citedTools = allTools.filter((tool) => data.tools.includes(tool.id));
 
@@ -32,6 +38,7 @@ const dateStr = data.publishedAt.toLocaleDateString('pt-BR', {
   day: '2-digit',
   month: 'long',
   year: 'numeric',
+  timeZone: 'UTC',
 });
 
 const typeLabel = data.type === 'video' ? 'Vídeo e Artigo' : 'Artigo Independente';
@@ -58,7 +65,7 @@ const typeLabel = data.type === 'video' ? 'Vídeo e Artigo' : 'Artigo Independen
 
       <header class="posthero animate-in">
         <div class="posthero__meta">
-          <span class="kicker">{data.category} · {typeLabel}</span>
+          <span class="kicker">{categoryLabel} · {typeLabel}</span>
           <time datetime={data.publishedAt.toISOString()} class="posthero__date">{dateStr}</time>
         </div>
 
@@ -69,7 +76,7 @@ const typeLabel = data.type === 'video' ? 'Vídeo e Artigo' : 'Artigo Independen
           <img src="/channel_logo.jpg" alt={data.author} class="posthero__avatar" width="40" height="40" />
           <div class="posthero__credit">
             <span class="posthero__author">{data.author}</span>
-            <span class="posthero__time">Tempo estimado de leitura: 4 min</span>
+            <span class="posthero__time">Tempo estimado de leitura: {readingMinutes} min</span>
           </div>
         </div>
 
@@ -93,10 +100,13 @@ const typeLabel = data.type === 'video' ? 'Vídeo e Artigo' : 'Artigo Independen
         </div>
       )}
 
+      <VideoResources mode="gists" gists={data.gists} />
+
       <div class="prose">
         <Content />
       </div>
 
+      <VideoResources mode="links" citedLinks={data.citedLinks} />
       <CitedTools tools={citedTools} />
       <RelatedArticles articles={relatedArticles} />
 

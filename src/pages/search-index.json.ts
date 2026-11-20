@@ -48,6 +48,7 @@ export const GET: APIRoute = async () => {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
+        timeZone: 'UTC',
       }),
       type: a.data.type === 'video' ? 'Vídeo' : 'Artigo',
     })),

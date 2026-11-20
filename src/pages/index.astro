@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ArticleCard from '../components/ArticleCard.astro';
+import { getCategoryLabel } from '../config/categories';
 import { getCollection } from 'astro:content';
 
 // Buscar coleções
@@ -33,10 +34,14 @@ const videoCategoryCounts = channelVideos.reduce<Record<string, number>>((acc, v
   return acc;
 }, {});
 
-// Ferramentas em destaque (DSF oficial primeiro)
+// Ferramentas em destaque (DSF oficiais primeiro, mais recentes no topo)
 const featuredTools = allTools
-  .sort((a) => (a.data.category === 'dsf' ? -1 : 1))
-  .slice(0, 3);
+  .sort((a, b) => {
+    if (a.data.category === 'dsf' && b.data.category !== 'dsf') return -1;
+    if (a.data.category !== 'dsf' && b.data.category === 'dsf') return 1;
+    return b.data.publishedAt.getTime() - a.data.publishedAt.getTime();
+  })
+  .slice(0, 4);
 
 // Recursos em destaque
 const featuredResources = allResources
@@ -48,6 +53,7 @@ const leadDate = leadVideo?.data.publishedAt.toLocaleDateString('pt-BR', {
   day: '2-digit',
   month: 'long',
   year: 'numeric',
+  timeZone: 'UTC',
 });
 ---
 
@@ -123,7 +129,7 @@ const leadDate = leadVideo?.data.publishedAt.toLocaleDateString('pt-BR', {
 
               <div class="spotlight-body">
                 <div class="spotlight-meta">
-                  <span class="pill pill-accent">{leadVideo.data.category}</span>
+                  <span class="pill pill-accent">{getCategoryLabel(leadVideo.data.category)}</span>
                   <time datetime={leadVideo.data.publishedAt.toISOString()}>{leadDate}</time>
                 </div>
 
@@ -209,11 +215,13 @@ const leadDate = leadVideo?.data.publishedAt.toLocaleDateString('pt-BR', {
       <!-- Filtros por Categoria dos Vídeos -->
       <div class="category-filters" role="tablist" aria-label="Filtrar vídeos em destaque">
         <button class="pill filter-tab active" role="tab" aria-selected="true" aria-controls="video-grid" data-cat="all" data-total={channelVideos.length}>Todos ({recentVideos.length})</button>
-        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="realidade-do-nicho" data-total={videoCategoryCounts['realidade-do-nicho'] ?? 0}>Realidade do Nicho</button>
+        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="automacao" data-total={videoCategoryCounts['automacao'] ?? 0}>Automação</button>
         <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="inteligencia-artificial" data-total={videoCategoryCounts['inteligencia-artificial'] ?? 0}>Inteligência Artificial</button>
-        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="analise-de-mercado" data-total={videoCategoryCounts['analise-de-mercado'] ?? 0}>Análise de Mercado</button>
         <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="estrategia" data-total={videoCategoryCounts['estrategia'] ?? 0}>Estratégia & Algoritmo</button>
+        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="ferramentas" data-total={videoCategoryCounts['ferramentas'] ?? 0}>Ferramentas</button>
         <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="edicao" data-total={videoCategoryCounts['edicao'] ?? 0}>Edição & Retenção</button>
+        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="analise-de-mercado" data-total={videoCategoryCounts['analise-de-mercado'] ?? 0}>Análise de Mercado</button>
+        <button class="pill filter-tab" role="tab" aria-selected="false" aria-controls="video-grid" data-cat="monetizacao" data-total={videoCategoryCounts['monetizacao'] ?? 0}>Monetização</button>
       </div>
 
       <!-- Grid dos 6 Vídeos Recentes -->
@@ -352,7 +360,7 @@ const leadDate = leadVideo?.data.publishedAt.toLocaleDateString('pt-BR', {
             <a href={resource.data.url} class="resource-item link-title" target="_blank" rel="noopener noreferrer">
               <div class="resource-body">
                 <div class="resource-top">
-                  <span class="kicker">{resource.data.category}</span>
+                  <span class="kicker">{getCategoryLabel(resource.data.category)}</span>
                   <span class:list={['pill', resource.data.free ? 'pill-free' : 'pill-paid']}>
                     {resource.data.free ? 'Gratuito' : 'Pago'}
                   </span>
