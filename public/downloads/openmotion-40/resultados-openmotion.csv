@@ -1,0 +1,24 @@
+﻿id;estilo;modelo_e_esforco;agente;tempo_geracao;tokens_anotados;tokens_processados;estimativa_api_brl;registro_parcial
+1;Quadro branco;GPT-6.2 Sol · Médio;Codex Plus;21min31s;160.000;17.007.080;13,30;false
+2;Quadro branco;Claude Opus 5.5 · Alto;Claude Code;27min;346.000;15.196.962;48,04;false
+3;3D;Gemini 4 Neon · Extra alto;Antigravity;4h40;—;10.460.283;79,06;true
+4;3D;GPT-6.2 Sol · Médio;Codex Plus;40min;183.000;30.264.871;22,59;false
+5;3D;Claude Opus 5.5 · Alto;Claude Code;36min;411.000;20.823.810;62,83;false
+6;Dados;Claude Opus 5.5 · Alto;Claude Code;16min;266.000;12.453.036;33,57;false
+7;Dados;GPT-6.2 Sol · Médio;Codex Plus;40min;237.000;43.644.745;33,73;false
+8;Didático 2D;GPT-6.2 Sol · Médio;Codex Plus;12min19s;175.628;8.237.347;8,19;false
+9;Didático 2D;DeepSeek V4.1 Flash 1017 · Máximo;OpenCode Go;2h00;517.000;70.213.424;2,67;false
+10;Didático 2D;Claude Sonnet 5.5 · Extra alto;Claude Code;50min;466.200;25.277.181;46,19;false
+11;Didático 2D;Claude Opus 5.5 · Alto;Claude Code;41min;399.300;18.147.072;59,50;false
+12;Documentário;Gemini 4 Neon · Extra alto;Antigravity;1h23;—;11.837.723;59,80;false
+13;Documentário;Gemini 4 Neon · Swarm;Antigravity;2h00;—;22.917.019;324,68;true
+14;Documentário;DeepSeek V4.1 Flash 1017 · Máximo;OpenCode Go;2h30;411.000;58.487.829;2,04;false
+15;Documentário;GPT-6.2 Sol · Médio;Codex Plus;13min10s;190.683;9.876.336;9,67;false
+16;Documentário;Claude Sonnet 5.5 · Extra alto;Claude Code;42min;433.500;19.511.995;32,13;false
+17;Documentário;Claude Opus 5.5 · Alto;Claude Code;43min;434.100;27.912.087;69,54;false
+18;Tipografia cinética;GPT-6.2 Sol · Médio;Codex Plus;10min;151.000;6.134.715;6,51;false
+19;Colagem e recorte;GPT-6.2 Sol · Médio;Codex Plus;13min;158.000;5.481.091;6,30;false
+20;Hiperdinâmico;GPT-6.2 Sol · Médio;Codex Plus;16min;200.000;11.160.538;10,74;false
+21;Clipe PT-BR;GPT-6.2 Sol · Médio;Codex Plus;20min;165.000;10.881.894;10,17;false
+22;Clipe inglês;GPT-6.2 Sol · Médio;Codex Plus;45min;220.000;33.104.845;27,16;false
+23;Clipe instrumental;GPT-6.2 Sol · Médio;Codex Plus;45min;259.000;22.462.229;20,65;false
