@@ -18,6 +18,7 @@ featured: false
 draft: false
 tools: []
 relatedArticles:
+  - "por-que-eu-quero-que-esses-canais-percam-a-monetizacao"
   - "seu-canal-dark-pode-nao-existir-em-2027-sobre-ia-e-desmonetizacao"
   - "nao-existe-canal-dark-existe-canal-honesto"
 gists: []
